@@ -4,6 +4,7 @@ using Application.Services;
 using Grana.Api.Autenticacao;
 using Grana.Api.Middlewares;
 using Grana.Api.OpenApi;
+using Grana.Api.Recorrencias;
 using Infraestructure.Data;
 using Infraestructure.Repositories;
 using Infraestructure.Seguranca;
@@ -36,6 +37,12 @@ builder.Services.AddScoped<IExtratoService, ExtratoService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
+builder.Services.AddScoped<IRecorrenciaService, RecorrenciaService>();
+builder.Services.AddScoped<IRecorrenciaRepository, RecorrenciaRepository>();
+builder.Services.AddSingleton<GeracaoRecorrenciasWorker>();
+
+if (builder.Configuration.GetValue("Recorrencias:Habilitado", true))
+    builder.Services.AddHostedService(s => s.GetRequiredService<GeracaoRecorrenciasWorker>());
 builder.Services.AddSingleton<IHashSenha, HashSenha>();
 builder.Services.AddSingleton<IGeradorToken, GeradorToken>();
 builder.Services.AddSingleton(TimeProvider.System);

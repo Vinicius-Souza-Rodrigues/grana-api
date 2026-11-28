@@ -29,7 +29,7 @@ public sealed class CategoriaControllerTest
     {
         _categoriaRepositorio = new CategoriaRepository(_contexto);
         _lancamentoRepositorio = new LancamentoRepository(_contexto);
-        _controller = UsuarioDeTeste.Logar(new CategoriaController(new CategoriaService(_categoriaRepositorio, _lancamentoRepositorio, new UnitOfWork(_contexto))));
+        _controller = UsuarioDeTeste.Logar(new CategoriaController(new CategoriaService(_categoriaRepositorio, _lancamentoRepositorio, new RecorrenciaRepository(_contexto), new UnitOfWork(_contexto))));
     }
 
     private static JsonElement LerJson(ObjectResult resultado)

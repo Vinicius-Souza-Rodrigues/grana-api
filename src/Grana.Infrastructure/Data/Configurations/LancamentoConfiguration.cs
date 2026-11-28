@@ -33,6 +33,13 @@ public sealed class LancamentoConfiguration : IEntityTypeConfiguration<Lancament
 
         builder.HasIndex(l => new { l.IdUsuario, l.Data });
 
+        builder.HasIndex(l => new { l.IdRecorrencia, l.Data }).IsUnique();
+
+        builder.HasOne<Recorrencia>()
+            .WithMany()
+            .HasForeignKey(l => l.IdRecorrencia)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.HasOne(l => l.Conta)
             .WithMany()
             .HasForeignKey(l => l.IdConta)

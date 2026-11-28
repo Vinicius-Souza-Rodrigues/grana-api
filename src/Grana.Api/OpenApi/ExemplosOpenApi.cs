@@ -16,6 +16,7 @@ public static class ExemplosOpenApi
     private static readonly Guid IdLancamento = Guid.Parse("1d8f4a7c-3e9b-4c2d-a6f1-8b4e2c7a9d5f");
     private static readonly Guid IdTransferencia = Guid.Parse("5b2e9c4a-7d1f-4a8b-9e3c-2f6a8d1b4c7e");
     private static readonly Guid IdUsuario = Guid.Parse("8c3f1a6d-9b2e-4d7a-b1c5-4e8a2f6d9c3b");
+    private static readonly Guid IdRecorrencia = Guid.Parse("2a7d5e9c-1b4f-4c8e-9d3a-6f2b8e1c5a7d");
 
     private const string Data = "2026-11-20";
     private const string CriadoEm = "2026-11-20T14:32:10Z";
@@ -48,6 +49,20 @@ public static class ExemplosOpenApi
         descricao = "Reserva de emergência",
         contaOrigem = ContaNubank,
         contaDestino = ContaInter,
+        criadoEm = CriadoEm
+    };
+
+    private static readonly object RecorrenciaDetalhe = new
+    {
+        id = IdRecorrencia,
+        conta = ContaNubank,
+        categoria = CategoriaMercado,
+        tipo = "Despesa",
+        valor = 1800.00m,
+        diaDoMes = 5,
+        dataInicio = Data,
+        descricao = "Aluguel",
+        ativa = true,
         criadoEm = CriadoEm
     };
 
@@ -304,6 +319,30 @@ public static class ExemplosOpenApi
             {
                 [200] = Sucesso(200, "Usuário encontrado.", new { id = IdUsuario, nome = "Maria Silva", email = "maria@email.com", criadoEm = CriadoEm }),
                 [404] = Erro(404, "Usuário não encontrado.")
+            }),
+
+        [nameof(RecorrenciaController.CriarRecorrencia)] = new(
+            new { contaId = IdNubank, categoriaId = IdMercado, valor = 1800.00m, diaDoMes = 5, dataInicio = Data, descricao = "Aluguel" },
+            new Dictionary<int, object>
+            {
+                [201] = Sucesso(201, "Recorrência criada com sucesso.", RecorrenciaDetalhe),
+                [400] = Erro(400, "O dia do mês deve estar entre 1 e 31."),
+                [404] = Erro(404, "Conta não encontrada.")
+            }),
+
+        [nameof(RecorrenciaController.ListarRecorrencias)] = new(
+            null,
+            new Dictionary<int, object>
+            {
+                [200] = Sucesso(200, "Recorrências encontradas.", new[] { RecorrenciaDetalhe })
+            }),
+
+        [nameof(RecorrenciaController.CancelarRecorrencia)] = new(
+            null,
+            new Dictionary<int, object>
+            {
+                [400] = Erro(400, "A recorrência já está cancelada."),
+                [404] = Erro(404, "Recorrência não encontrada.")
             }),
 
         [nameof(ResumoController.ObterResumoMensal)] = new(

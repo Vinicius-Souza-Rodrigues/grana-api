@@ -6,7 +6,7 @@ using Grana.Domain.Notificacoes;
 
 namespace Application.Services;
 
-public sealed class CategoriaService(ICategoriaRepository categoriaRepository, ILancamentoRepository lancamentoRepository, IUnitOfWork unitOfWork) : ICategoriaService
+public sealed class CategoriaService(ICategoriaRepository categoriaRepository, ILancamentoRepository lancamentoRepository, IRecorrenciaRepository recorrenciaRepository, IUnitOfWork unitOfWork) : ICategoriaService
 {
     public async Task<Categoria> CriarCategoria(Guid idUsuario, CategoriaCriarDto dto, Notificacao notificacao, CancellationToken cancellationToken)
     {
@@ -97,7 +97,9 @@ public sealed class CategoriaService(ICategoriaRepository categoriaRepository, I
 
         var possuiLancamentos = await lancamentoRepository.ExisteLancamentoComCategoria(idUsuario, categoria.Id, cancellationToken);
 
-        categoria.ValidarExclusao(possuiLancamentos, notificacao);
+        var possuiRecorrencias = await recorrenciaRepository.ExisteRecorrenciaComCategoria(idUsuario, categoria.Id, cancellationToken);
+
+        categoria.ValidarExclusao(possuiLancamentos, possuiRecorrencias, notificacao);
 
         if (notificacao.TemNotificacoes)
             return;

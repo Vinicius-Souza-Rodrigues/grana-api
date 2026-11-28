@@ -138,6 +138,10 @@ namespace Grana.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id_conta");
 
+                    b.Property<Guid?>("IdRecorrencia")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id_recorrencia");
+
                     b.Property<Guid>("IdUsuario")
                         .HasColumnType("uuid")
                         .HasColumnName("id_usuario");
@@ -160,10 +164,77 @@ namespace Grana.Infrastructure.Migrations
                     b.HasIndex("IdConta")
                         .HasDatabaseName("ix_lancamentos_id_conta");
 
+                    b.HasIndex("IdRecorrencia", "Data")
+                        .IsUnique()
+                        .HasDatabaseName("ix_lancamentos_id_recorrencia_data");
+
                     b.HasIndex("IdUsuario", "Data")
                         .HasDatabaseName("ix_lancamentos_id_usuario_data");
 
                     b.ToTable("lancamentos", (string)null);
+                });
+
+            modelBuilder.Entity("Domain.Models.Recorrencia", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Ativa")
+                        .HasColumnType("boolean")
+                        .HasColumnName("ativa");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("criado_em");
+
+                    b.Property<DateOnly>("DataInicio")
+                        .HasColumnType("date")
+                        .HasColumnName("data_inicio");
+
+                    b.Property<string>("Descricao")
+                        .HasMaxLength(100)
+                        .HasColumnType("character varying(100)")
+                        .HasColumnName("descricao");
+
+                    b.Property<int>("DiaDoMes")
+                        .HasColumnType("integer")
+                        .HasColumnName("dia_do_mes");
+
+                    b.Property<Guid>("IdCategoria")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id_categoria");
+
+                    b.Property<Guid>("IdConta")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id_conta");
+
+                    b.Property<Guid>("IdUsuario")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id_usuario");
+
+                    b.Property<DateOnly?>("UltimaDataGerada")
+                        .HasColumnType("date")
+                        .HasColumnName("ultima_data_gerada");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(18, 2)
+                        .HasColumnType("numeric(18,2)")
+                        .HasColumnName("valor");
+
+                    b.HasKey("Id")
+                        .HasName("pk_recorrencias");
+
+                    b.HasIndex("IdCategoria")
+                        .HasDatabaseName("ix_recorrencias_id_categoria");
+
+                    b.HasIndex("IdConta")
+                        .HasDatabaseName("ix_recorrencias_id_conta");
+
+                    b.HasIndex("IdUsuario", "Ativa")
+                        .HasDatabaseName("ix_recorrencias_id_usuario_ativa");
+
+                    b.ToTable("recorrencias", (string)null);
                 });
 
             modelBuilder.Entity("Domain.Models.Transferencia", b =>
@@ -290,12 +361,46 @@ namespace Grana.Infrastructure.Migrations
                         .IsRequired()
                         .HasConstraintName("fk_lancamentos_contas_id_conta");
 
+                    b.HasOne("Domain.Models.Recorrencia", null)
+                        .WithMany()
+                        .HasForeignKey("IdRecorrencia")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .HasConstraintName("fk_lancamentos_recorrencias_id_recorrencia");
+
                     b.HasOne("Domain.Models.Usuario", null)
                         .WithMany()
                         .HasForeignKey("IdUsuario")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_lancamentos_usuarios_id_usuario");
+
+                    b.Navigation("Categoria");
+
+                    b.Navigation("Conta");
+                });
+
+            modelBuilder.Entity("Domain.Models.Recorrencia", b =>
+                {
+                    b.HasOne("Domain.Models.Categoria", "Categoria")
+                        .WithMany()
+                        .HasForeignKey("IdCategoria")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_recorrencias_categorias_id_categoria");
+
+                    b.HasOne("Domain.Models.Conta", "Conta")
+                        .WithMany()
+                        .HasForeignKey("IdConta")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_recorrencias_contas_id_conta");
+
+                    b.HasOne("Domain.Models.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_recorrencias_usuarios_id_usuario");
 
                     b.Navigation("Categoria");
 
