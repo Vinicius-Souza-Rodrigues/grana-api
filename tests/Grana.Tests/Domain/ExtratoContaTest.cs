@@ -2,15 +2,17 @@ using Domain.Enums;
 using Domain.Models;
 using Grana.Domain.Notificacoes;
 
+using Tests.Shared;
+
 namespace Tests.Domain;
 
 public sealed class ExtratoContaTest
 {
     private readonly Notificacao _notificacao = new();
-    private readonly Conta _conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 1000m, new Notificacao());
-    private readonly Conta _inter = Conta.CriacaoConta("Inter", TipoContaEnum.Corrente, 500m, new Notificacao());
-    private readonly Categoria _salario = Categoria.CriacaoCategoria("Salário", TipoCategoriaEnum.Receita, null, new Notificacao());
-    private readonly Categoria _mercado = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
+    private readonly Conta _conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 1000m, new Notificacao());
+    private readonly Conta _inter = Conta.CriacaoConta(UsuarioDeTeste.Id, "Inter", TipoContaEnum.Corrente, 500m, new Notificacao());
+    private readonly Categoria _salario = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Salário", TipoCategoriaEnum.Receita, null, new Notificacao());
+    private readonly Categoria _mercado = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
 
     private Lancamento CriarLancamento(Conta conta, Categoria categoria, decimal valor, DateOnly data)
         => Lancamento.CriacaoLancamento(conta, categoria, valor, data, null, new Notificacao());

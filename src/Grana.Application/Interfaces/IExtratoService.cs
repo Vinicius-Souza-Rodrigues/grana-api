@@ -6,5 +6,5 @@ namespace Application.Interfaces;
 
 public interface IExtratoService
 {
-    Task<ExtratoConta> ObterExtratoConta(Guid idConta, ExtratoContaDto dto, Notificacao notificacao, CancellationToken cancellationToken);
+    Task<ExtratoConta> ObterExtratoConta(Guid idUsuario, Guid idConta, ExtratoContaDto dto, Notificacao notificacao, CancellationToken cancellationToken);
 }

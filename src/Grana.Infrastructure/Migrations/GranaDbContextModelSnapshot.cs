@@ -28,6 +28,10 @@ namespace Grana.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<Guid>("IdUsuario")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id_usuario");
+
                     b.Property<string>("Nome")
                         .IsRequired()
                         .HasMaxLength(50)
@@ -46,9 +50,9 @@ namespace Grana.Infrastructure.Migrations
                     b.HasKey("Id")
                         .HasName("pk_categorias");
 
-                    b.HasIndex("TipoCategoria", "Nome")
+                    b.HasIndex("IdUsuario", "TipoCategoria", "Nome")
                         .IsUnique()
-                        .HasDatabaseName("ix_categorias_tipo_categoria_nome");
+                        .HasDatabaseName("ix_categorias_id_usuario_tipo_categoria_nome");
 
                     b.ToTable("categorias", (string)null);
                 });
@@ -62,6 +66,10 @@ namespace Grana.Infrastructure.Migrations
                     b.Property<DateTime>("CriadoEm")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("criado_em");
+
+                    b.Property<Guid>("IdUsuario")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id_usuario");
 
                     b.Property<string>("Nome")
                         .IsRequired()
@@ -95,9 +103,9 @@ namespace Grana.Infrastructure.Migrations
                     b.HasKey("Id")
                         .HasName("pk_contas");
 
-                    b.HasIndex("Nome")
+                    b.HasIndex("IdUsuario", "Nome")
                         .IsUnique()
-                        .HasDatabaseName("ix_contas_nome")
+                        .HasDatabaseName("ix_contas_id_usuario_nome")
                         .HasFilter("status_atividade_conta = 1");
 
                     b.ToTable("contas", (string)null);
@@ -130,6 +138,10 @@ namespace Grana.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id_conta");
 
+                    b.Property<Guid>("IdUsuario")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id_usuario");
+
                     b.Property<int>("TipoLancamento")
                         .HasColumnType("integer")
                         .HasColumnName("tipo_lancamento");
@@ -142,14 +154,14 @@ namespace Grana.Infrastructure.Migrations
                     b.HasKey("Id")
                         .HasName("pk_lancamentos");
 
-                    b.HasIndex("Data")
-                        .HasDatabaseName("ix_lancamentos_data");
-
                     b.HasIndex("IdCategoria")
                         .HasDatabaseName("ix_lancamentos_id_categoria");
 
                     b.HasIndex("IdConta")
                         .HasDatabaseName("ix_lancamentos_id_conta");
+
+                    b.HasIndex("IdUsuario", "Data")
+                        .HasDatabaseName("ix_lancamentos_id_usuario_data");
 
                     b.ToTable("lancamentos", (string)null);
                 });
@@ -181,6 +193,10 @@ namespace Grana.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id_conta_origem");
 
+                    b.Property<Guid>("IdUsuario")
+                        .HasColumnType("uuid")
+                        .HasColumnName("id_usuario");
+
                     b.Property<decimal>("Valor")
                         .HasPrecision(18, 2)
                         .HasColumnType("numeric(18,2)")
@@ -194,6 +210,9 @@ namespace Grana.Infrastructure.Migrations
 
                     b.HasIndex("IdContaOrigem")
                         .HasDatabaseName("ix_transferencias_id_conta_origem");
+
+                    b.HasIndex("IdUsuario")
+                        .HasDatabaseName("ix_transferencias_id_usuario");
 
                     b.ToTable("transferencias", (string)null);
                 });
@@ -235,6 +254,26 @@ namespace Grana.Infrastructure.Migrations
                     b.ToTable("usuarios", (string)null);
                 });
 
+            modelBuilder.Entity("Domain.Models.Categoria", b =>
+                {
+                    b.HasOne("Domain.Models.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_categorias_usuarios_id_usuario");
+                });
+
+            modelBuilder.Entity("Domain.Models.Conta", b =>
+                {
+                    b.HasOne("Domain.Models.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_contas_usuarios_id_usuario");
+                });
+
             modelBuilder.Entity("Domain.Models.Lancamento", b =>
                 {
                     b.HasOne("Domain.Models.Categoria", "Categoria")
@@ -250,6 +289,13 @@ namespace Grana.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_lancamentos_contas_id_conta");
+
+                    b.HasOne("Domain.Models.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_lancamentos_usuarios_id_usuario");
 
                     b.Navigation("Categoria");
 
@@ -271,6 +317,13 @@ namespace Grana.Infrastructure.Migrations
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired()
                         .HasConstraintName("fk_transferencias_contas_id_conta_origem");
+
+                    b.HasOne("Domain.Models.Usuario", null)
+                        .WithMany()
+                        .HasForeignKey("IdUsuario")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_transferencias_usuarios_id_usuario");
 
                     b.Navigation("ContaDestino");
 

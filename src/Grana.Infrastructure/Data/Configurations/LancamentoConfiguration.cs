@@ -14,6 +14,13 @@ public sealed class LancamentoConfiguration : IEntityTypeConfiguration<Lancament
 
         builder.Property(l => l.Id).ValueGeneratedNever();
 
+        builder.Property(l => l.IdUsuario).IsRequired();
+
+        builder.HasOne<Usuario>()
+            .WithMany()
+            .HasForeignKey(l => l.IdUsuario)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.Property(l => l.TipoLancamento).IsRequired();
 
         builder.Property(l => l.Valor).IsRequired();
@@ -24,7 +31,7 @@ public sealed class LancamentoConfiguration : IEntityTypeConfiguration<Lancament
 
         builder.Property(l => l.CriadoEm).IsRequired();
 
-        builder.HasIndex(l => l.Data);
+        builder.HasIndex(l => new { l.IdUsuario, l.Data });
 
         builder.HasOne(l => l.Conta)
             .WithMany()

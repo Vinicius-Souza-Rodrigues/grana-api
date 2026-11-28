@@ -2,6 +2,8 @@ using Domain.Enums;
 using Domain.Models;
 using Grana.Domain.Notificacoes;
 
+using Tests.Shared;
+
 namespace Tests.Domain;
 
 public sealed class CategoriaTest
@@ -11,7 +13,7 @@ public sealed class CategoriaTest
     [Fact]
     public void CriarCategoriaDespesaComOrcamento()
     {
-        var categoria = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, 800m, _notificacao);
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, 800m, _notificacao);
 
         Assert.False(_notificacao.TemNotificacoes);
         Assert.Equal(800m, categoria.OrcamentoMensal);
@@ -20,7 +22,7 @@ public sealed class CategoriaTest
     [Fact]
     public void CriarCategoriaReceitaSemOrcamento()
     {
-        var categoria = Categoria.CriacaoCategoria("Salário", TipoCategoriaEnum.Receita, null, _notificacao);
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Salário", TipoCategoriaEnum.Receita, null, _notificacao);
 
         Assert.False(_notificacao.TemNotificacoes);
         Assert.Null(categoria.OrcamentoMensal);
@@ -29,7 +31,7 @@ public sealed class CategoriaTest
     [Fact]
     public void CriarCategoriaReceitaComOrcamento()
     {
-        var categoria = Categoria.CriacaoCategoria("Salário", TipoCategoriaEnum.Receita, 500m, _notificacao);
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Salário", TipoCategoriaEnum.Receita, 500m, _notificacao);
 
         Assert.Null(categoria);
         Assert.Contains("Orçamento só pode ser definido para categorias de despesa.", _notificacao.Notificacoes);
@@ -40,7 +42,7 @@ public sealed class CategoriaTest
     [InlineData(-10)]
     public void CriarCategoriaComOrcamentoInvalido(int orcamento)
     {
-        var categoria = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, orcamento, _notificacao);
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, orcamento, _notificacao);
 
         Assert.Null(categoria);
         Assert.Contains("O orçamento mensal deve ser maior que zero.", _notificacao.Notificacoes);
@@ -49,7 +51,7 @@ public sealed class CategoriaTest
     [Fact]
     public void CriarCategoriaComOrcamentoComTresCasasDecimais()
     {
-        var categoria = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, 10.555m, _notificacao);
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, 10.555m, _notificacao);
 
         Assert.Null(categoria);
         Assert.Contains("O orçamento mensal possui mais que duas casas decimais.", _notificacao.Notificacoes);
@@ -60,7 +62,7 @@ public sealed class CategoriaTest
     [InlineData("Lorem ipsum dolor sit amet consectetur adipiscing e")]
     public void CriarCategoriaComTamanhoDeNomeInvalido(string nome)
     {
-        var categoria = Categoria.CriacaoCategoria(nome, TipoCategoriaEnum.Despesa, null, _notificacao);
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, nome, TipoCategoriaEnum.Despesa, null, _notificacao);
 
         Assert.Null(categoria);
         Assert.Contains("O nome não pode ter menos que 2 caracteres ou mais que 50.", _notificacao.Notificacoes);
@@ -69,7 +71,7 @@ public sealed class CategoriaTest
     [Fact]
     public void CriarCategoriaComNomeNulo()
     {
-        var categoria = Categoria.CriacaoCategoria(null, TipoCategoriaEnum.Despesa, null, _notificacao);
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, null, TipoCategoriaEnum.Despesa, null, _notificacao);
 
         Assert.Null(categoria);
         Assert.Contains("O nome passado é inválido, não pode ser nulo.", _notificacao.Notificacoes);
@@ -78,7 +80,7 @@ public sealed class CategoriaTest
     [Fact]
     public void CriarCategoriaComEspacos()
     {
-        var categoria = Categoria.CriacaoCategoria("  Mercado  ", TipoCategoriaEnum.Despesa, null, _notificacao);
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "  Mercado  ", TipoCategoriaEnum.Despesa, null, _notificacao);
 
         Assert.NotNull(categoria);
         Assert.Equal("Mercado", categoria.Nome);
@@ -87,7 +89,7 @@ public sealed class CategoriaTest
     [Fact]
     public void CriarCategoriaComTipoInvalido()
     {
-        var categoria = Categoria.CriacaoCategoria("Mercado", (TipoCategoriaEnum)99, null, _notificacao);
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", (TipoCategoriaEnum)99, null, _notificacao);
 
         Assert.Null(categoria);
         Assert.Contains("O tipo da categoria passado é inválido.", _notificacao.Notificacoes);
@@ -96,7 +98,7 @@ public sealed class CategoriaTest
     [Fact]
     public void RemoverOrcamentoDeDespesa()
     {
-        var categoria = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, 800m, new Notificacao());
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, 800m, new Notificacao());
 
         categoria.DefinirOrcamentoMensal(null, _notificacao);
 
@@ -107,7 +109,7 @@ public sealed class CategoriaTest
     [Fact]
     public void DefinirOrcamentoEmReceita()
     {
-        var categoria = Categoria.CriacaoCategoria("Salário", TipoCategoriaEnum.Receita, null, new Notificacao());
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Salário", TipoCategoriaEnum.Receita, null, new Notificacao());
 
         categoria.DefinirOrcamentoMensal(500m, _notificacao);
 
@@ -118,7 +120,7 @@ public sealed class CategoriaTest
     [Fact]
     public void EditarCategoriaComDadosValidos()
     {
-        var categoria = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, 800m, new Notificacao());
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, 800m, new Notificacao());
 
         categoria.Editar(" Supermercado ", 1000m, _notificacao);
 
@@ -130,7 +132,7 @@ public sealed class CategoriaTest
     [Fact]
     public void EditarCategoriaComNomeInvalidoNaoAlteraOrcamento()
     {
-        var categoria = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, 800m, new Notificacao());
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, 800m, new Notificacao());
 
         categoria.Editar("a", 1000m, _notificacao);
 
@@ -142,7 +144,7 @@ public sealed class CategoriaTest
     [Fact]
     public void EditarCategoriaComOrcamentoInvalidoNaoAlteraNome()
     {
-        var categoria = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, 800m, new Notificacao());
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, 800m, new Notificacao());
 
         categoria.Editar("Supermercado", 0, _notificacao);
 
@@ -154,7 +156,7 @@ public sealed class CategoriaTest
     [Fact]
     public void ValidarExclusaoSemLancamentos()
     {
-        var categoria = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
 
         categoria.ValidarExclusao(false, _notificacao);
 
@@ -164,7 +166,7 @@ public sealed class CategoriaTest
     [Fact]
     public void ValidarExclusaoComLancamentos()
     {
-        var categoria = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
 
         categoria.ValidarExclusao(true, _notificacao);
 
@@ -174,7 +176,7 @@ public sealed class CategoriaTest
     [Fact]
     public void RenomearCategoriaComNomeValido()
     {
-        var categoria = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
 
         categoria.RenomearNome(" Supermercado ", _notificacao);
 
@@ -185,7 +187,7 @@ public sealed class CategoriaTest
     [Fact]
     public void RenomearCategoriaComNomeInvalido()
     {
-        var categoria = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
 
         categoria.RenomearNome("a", _notificacao);
 
@@ -196,7 +198,7 @@ public sealed class CategoriaTest
     [Fact]
     public void VerificarOrcamentoAbaixoDe80Porcento()
     {
-        var categoria = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, 800m, new Notificacao());
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, 800m, new Notificacao());
 
         categoria.VerificarOrcamento(640m, _notificacao);
 
@@ -206,7 +208,7 @@ public sealed class CategoriaTest
     [Fact]
     public void VerificarOrcamentoAcimaDe80Porcento()
     {
-        var categoria = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, 800m, new Notificacao());
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, 800m, new Notificacao());
 
         categoria.VerificarOrcamento(700m, _notificacao);
 
@@ -217,7 +219,7 @@ public sealed class CategoriaTest
     [Fact]
     public void VerificarOrcamentoNoLimite()
     {
-        var categoria = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, 800m, new Notificacao());
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, 800m, new Notificacao());
 
         categoria.VerificarOrcamento(800m, _notificacao);
 
@@ -227,7 +229,7 @@ public sealed class CategoriaTest
     [Fact]
     public void VerificarOrcamentoUltrapassado()
     {
-        var categoria = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, 800m, new Notificacao());
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, 800m, new Notificacao());
 
         categoria.VerificarOrcamento(850m, _notificacao);
 
@@ -238,7 +240,7 @@ public sealed class CategoriaTest
     [Fact]
     public void VerificarOrcamentoDeCategoriaSemOrcamento()
     {
-        var categoria = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
 
         categoria.VerificarOrcamento(10000m, _notificacao);
 

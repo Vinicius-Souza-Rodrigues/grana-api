@@ -2,17 +2,19 @@ using Domain.Enums;
 using Domain.Models;
 using Grana.Domain.Notificacoes;
 
+using Tests.Shared;
+
 namespace Tests.Domain;
 
 public sealed class ResumoMensalTest
 {
     private readonly Notificacao _notificacao = new();
-    private readonly Conta _conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
-    private readonly Categoria _salario = Categoria.CriacaoCategoria("Salário", TipoCategoriaEnum.Receita, null, new Notificacao());
-    private readonly Categoria _freela = Categoria.CriacaoCategoria("Freela", TipoCategoriaEnum.Receita, null, new Notificacao());
-    private readonly Categoria _mercado = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
-    private readonly Categoria _aluguel = Categoria.CriacaoCategoria("Aluguel", TipoCategoriaEnum.Despesa, null, new Notificacao());
-    private readonly Categoria _lazer = Categoria.CriacaoCategoria("Lazer", TipoCategoriaEnum.Despesa, null, new Notificacao());
+    private readonly Conta _conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
+    private readonly Categoria _salario = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Salário", TipoCategoriaEnum.Receita, null, new Notificacao());
+    private readonly Categoria _freela = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Freela", TipoCategoriaEnum.Receita, null, new Notificacao());
+    private readonly Categoria _mercado = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
+    private readonly Categoria _aluguel = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Aluguel", TipoCategoriaEnum.Despesa, null, new Notificacao());
+    private readonly Categoria _lazer = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Lazer", TipoCategoriaEnum.Despesa, null, new Notificacao());
 
     private Lancamento CriarLancamento(Categoria categoria, decimal valor)
         => Lancamento.CriacaoLancamento(_conta, categoria, valor, new DateOnly(2025, 11, 10), null, new Notificacao());
@@ -102,8 +104,8 @@ public sealed class ResumoMensalTest
     public void ConsolidarSomaSoAsContasAtivas()
     {
         var resumo = CriarResumo();
-        var inter = Conta.CriacaoConta("Inter", TipoContaEnum.Poupanca, 250m, new Notificacao());
-        var desativada = Conta.CriacaoConta("Antiga", TipoContaEnum.Corrente, 0m, new Notificacao());
+        var inter = Conta.CriacaoConta(UsuarioDeTeste.Id, "Inter", TipoContaEnum.Poupanca, 250m, new Notificacao());
+        var desativada = Conta.CriacaoConta(UsuarioDeTeste.Id, "Antiga", TipoContaEnum.Corrente, 0m, new Notificacao());
         desativada.Desativar(new Notificacao());
 
         resumo.Consolidar([], [], [_conta, inter, desativada]);

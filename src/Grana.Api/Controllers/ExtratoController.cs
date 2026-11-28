@@ -20,7 +20,7 @@ public sealed class ExtratoController(IExtratoService extratoService) : ApiContr
     {
         var notificacao = new Notificacao();
 
-        var extrato = await extratoService.ObterExtratoConta(id, extratoConta, notificacao, cancellationToken);
+        var extrato = await extratoService.ObterExtratoConta(UsuarioId, id, extratoConta, notificacao, cancellationToken);
 
         return Responder(notificacao, 200, "Extrato encontrado.", MontarExtrato(extrato));
     }

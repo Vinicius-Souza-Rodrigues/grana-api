@@ -17,6 +17,13 @@ public sealed class ContaConfiguration : IEntityTypeConfiguration<Conta>
 
         builder.Property(c => c.Id).ValueGeneratedNever();
 
+        builder.Property(c => c.IdUsuario).IsRequired();
+
+        builder.HasOne<Usuario>()
+            .WithMany()
+            .HasForeignKey(c => c.IdUsuario)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.Property(c => c.Nome)
             .IsRequired()
             .HasMaxLength(Conta.TamanhoMaximoNome);
@@ -33,7 +40,7 @@ public sealed class ContaConfiguration : IEntityTypeConfiguration<Conta>
 
         builder.Property<Guid>(Versao).IsConcurrencyToken();
 
-        builder.HasIndex(c => c.Nome)
+        builder.HasIndex(c => new { c.IdUsuario, c.Nome })
             .IsUnique()
             .HasFilter($"status_atividade_conta = {(int)StatusAtividadeContaEnum.Ativo}");
     }

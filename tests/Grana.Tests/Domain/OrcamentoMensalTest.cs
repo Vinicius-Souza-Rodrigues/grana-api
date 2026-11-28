@@ -2,6 +2,8 @@ using Domain.Enums;
 using Domain.Models;
 using Grana.Domain.Notificacoes;
 
+using Tests.Shared;
+
 namespace Tests.Domain;
 
 public sealed class OrcamentoMensalTest
@@ -9,7 +11,7 @@ public sealed class OrcamentoMensalTest
     private readonly Notificacao _notificacao = new();
 
     private static Categoria CriarCategoria(string nome, decimal? orcamentoMensal)
-        => Categoria.CriacaoCategoria(nome, TipoCategoriaEnum.Despesa, orcamentoMensal, new Notificacao());
+        => Categoria.CriacaoCategoria(UsuarioDeTeste.Id, nome, TipoCategoriaEnum.Despesa, orcamentoMensal, new Notificacao());
 
     [Fact]
     public void CriarOrcamentoMensalSemParametrosUsaOMesAtual()

@@ -13,26 +13,27 @@ public sealed class ContaRepository(GranaDbContext contexto) : IContaRepository
         await contexto.Contas.AddAsync(conta, cancellationToken);
     }
 
-    public Task<Conta> ObterContaPorId(Guid idConta, CancellationToken cancellationToken)
+    public Task<Conta> ObterContaPorId(Guid idUsuario, Guid idConta, CancellationToken cancellationToken)
     {
-        return contexto.Contas.FirstOrDefaultAsync(c => c.Id == idConta, cancellationToken);
+        return contexto.Contas.FirstOrDefaultAsync(c => c.IdUsuario == idUsuario && c.Id == idConta, cancellationToken);
     }
 
-    public Task<bool> ExisteContaAtivaComNome(string nome, Guid idContaIgnorada, CancellationToken cancellationToken)
+    public Task<bool> ExisteContaAtivaComNome(Guid idUsuario, string nome, Guid idContaIgnorada, CancellationToken cancellationToken)
     {
         var nomeNormalizado = nome?.ToLower();
 
         return contexto.Contas.AnyAsync(c =>
+            c.IdUsuario == idUsuario &&
             c.Id != idContaIgnorada &&
             c.StatusAtividadeConta == StatusAtividadeContaEnum.Ativo &&
             c.Nome.ToLower() == nomeNormalizado,
             cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Conta>> ListarContas(bool incluirInativas, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Conta>> ListarContas(Guid idUsuario, bool incluirInativas, CancellationToken cancellationToken)
     {
         return await contexto.Contas
-            .Where(c => incluirInativas || c.StatusAtividadeConta == StatusAtividadeContaEnum.Ativo)
+            .Where(c => c.IdUsuario == idUsuario && (incluirInativas || c.StatusAtividadeConta == StatusAtividadeContaEnum.Ativo))
             .OrderBy(c => c.Nome)
             .ToListAsync(cancellationToken);
     }

@@ -32,7 +32,7 @@ public sealed class TransferenciaControllerTest
     {
         _transferenciaRepositorio = new TransferenciaRepository(_contexto);
         _contaRepositorio = new ContaRepository(_contexto);
-        _controller = new TransferenciaController(new TransferenciaService(_transferenciaRepositorio, _contaRepositorio, new UnitOfWork(_contexto)));
+        _controller = UsuarioDeTeste.Logar(new TransferenciaController(new TransferenciaService(_transferenciaRepositorio, _contaRepositorio, new UnitOfWork(_contexto))));
     }
 
     [Fact]
@@ -84,7 +84,7 @@ public sealed class TransferenciaControllerTest
         Assert.Contains("A conta de destino está desativada.", erros);
         Assert.Equal(100m, origem.Saldo);
         Assert.Equal(0m, destino.Saldo);
-        Assert.Empty(await _transferenciaRepositorio.ListarTransferencias(FiltroTransferencia.CriarFiltro(null, null, null, new Notificacao()), CancellationToken.None));
+        Assert.Empty(await _transferenciaRepositorio.ListarTransferencias(UsuarioDeTeste.Id, FiltroTransferencia.CriarFiltro(null, null, null, new Notificacao()), CancellationToken.None));
     }
 
     [Fact]
@@ -254,7 +254,7 @@ public sealed class TransferenciaControllerTest
     }
 
     private static Conta CriarConta(string nome)
-        => Conta.CriacaoConta(nome, TipoContaEnum.Corrente, 1000m, new Notificacao());
+        => Conta.CriacaoConta(UsuarioDeTeste.Id, nome, TipoContaEnum.Corrente, 1000m, new Notificacao());
 
     private async Task<Guid> CriarTransferenciaPeloEndpoint(Conta origem, Conta destino, decimal valor)
     {
@@ -265,7 +265,7 @@ public sealed class TransferenciaControllerTest
 
     private async Task<Conta> AdicionarConta(string nome, decimal saldo)
     {
-        var conta = Conta.CriacaoConta(nome, TipoContaEnum.Corrente, saldo, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, nome, TipoContaEnum.Corrente, saldo, new Notificacao());
         await _contaRepositorio.AdicionarConta(conta, CancellationToken.None);
         await _contexto.SaveChangesAsync();
 

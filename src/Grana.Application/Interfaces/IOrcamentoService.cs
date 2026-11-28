@@ -6,5 +6,5 @@ namespace Application.Interfaces;
 
 public interface IOrcamentoService
 {
-    Task<OrcamentoMensal> ListarOrcamentos(OrcamentoListarDto dto, Notificacao notificacao, CancellationToken cancellationToken);
+    Task<OrcamentoMensal> ListarOrcamentos(Guid idUsuario, OrcamentoListarDto dto, Notificacao notificacao, CancellationToken cancellationToken);
 }

@@ -25,13 +25,13 @@ public sealed class OrcamentoControllerTest
     private readonly CategoriaRepository _categoriaRepositorio;
     private readonly LancamentoRepository _lancamentoRepositorio;
     private readonly OrcamentoController _controller;
-    private readonly Conta _conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 10000m, new Notificacao());
+    private readonly Conta _conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 10000m, new Notificacao());
 
     public OrcamentoControllerTest()
     {
         _categoriaRepositorio = new CategoriaRepository(_contexto);
         _lancamentoRepositorio = new LancamentoRepository(_contexto);
-        _controller = new OrcamentoController(new OrcamentoService(_categoriaRepositorio, _lancamentoRepositorio));
+        _controller = UsuarioDeTeste.Logar(new OrcamentoController(new OrcamentoService(_categoriaRepositorio, _lancamentoRepositorio)));
     }
 
     private static JsonElement LerJson(ObjectResult resultado)
@@ -146,7 +146,7 @@ public sealed class OrcamentoControllerTest
 
     private async Task<Categoria> CriarCategoria(string nome, TipoCategoriaEnum tipo, decimal? orcamentoMensal)
     {
-        var categoria = Categoria.CriacaoCategoria(nome, tipo, orcamentoMensal, new Notificacao());
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, nome, tipo, orcamentoMensal, new Notificacao());
         await _categoriaRepositorio.AdicionarCategoria(categoria, CancellationToken.None);
         await _contexto.SaveChangesAsync();
 

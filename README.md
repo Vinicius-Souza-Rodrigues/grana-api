@@ -150,13 +150,19 @@ Para começar com dados prontos, rode a API com o seed ligado:
 dotnet run --project src/Grana.Api -- --SeedDemo=true
 ```
 
-O seed cria 3 contas (Nubank, Inter e Carteira), 6 categorias com orçamento, lançamentos do mês anterior e do mês atual e duas transferências. Assim o resumo, o orçamento e o extrato já mostram números de verdade. O seed só roda em Development e só quando o banco não tem nenhuma conta, então ligar de novo não duplica nada. Também dá para deixar `"SeedDemo": true` no `appsettings.Development.json`.
+O seed cria o usuário demo e, para ele, 3 contas (Nubank, Inter e Carteira), 6 categorias com orçamento, lançamentos do mês anterior e do mês atual e duas transferências. Assim o resumo, o orçamento e o extrato já mostram números de verdade. O seed só roda em Development e só quando o usuário demo ainda não existe, então ligar de novo não duplica nada. Também dá para deixar `"SeedDemo": true` no `appsettings.Development.json`.
 
-O usuário demo e as credenciais entram junto com o isolamento de dados por usuário.
+Para ver os dados, faça login com o usuário demo e use o token nas requisições:
+
+| E-mail | Senha |
+|---|---|
+| `demo@grana.app` | `demo1234` |
+
+Cada usuário só enxerga os próprios dados, então quem se registra com outro e-mail começa com tudo vazio.
 
 ### Testando os endpoints
 
-O arquivo `src/Grana.Api/Grana.Api.http` tem uma requisição para cada endpoint e roda no Visual Studio, no Rider ou no VS Code com a extensão REST Client. As requisições são encadeadas: as primeiras registram um usuário e fazem login, e o token vai no cabeçalho de todas as outras. Depois vêm contas, categorias, um lançamento e uma transferência, e as seguintes usam os ids dessas respostas. É só executar de cima para baixo. Os nomes não colidem com os do seed. Para rodar o arquivo de novo, limpe o banco ou troque os nomes, porque conta e categoria não aceitam nome repetido.
+O arquivo `src/Grana.Api/Grana.Api.http` tem uma requisição para cada endpoint e roda no Visual Studio, no Rider ou no VS Code com a extensão REST Client. As requisições são encadeadas: as primeiras registram um usuário e fazem login, e o token vai no cabeçalho de todas as outras. Depois vêm contas, categorias, um lançamento e uma transferência, e as seguintes usam os ids dessas respostas. É só executar de cima para baixo. Os dados ficam com o usuário registrado no arquivo, separados dos do usuário demo. Para rodar o arquivo de novo, limpe o banco ou troque os nomes, porque o mesmo usuário não pode ter duas contas ou duas categorias com o mesmo nome.
 
 ### Documentação
 

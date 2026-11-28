@@ -19,7 +19,7 @@ public sealed class OrcamentoController(IOrcamentoService orcamentoService) : Ap
     {
         var notificacao = new Notificacao();
 
-        var orcamentoMensal = await orcamentoService.ListarOrcamentos(orcamentoListar, notificacao, cancellationToken);
+        var orcamentoMensal = await orcamentoService.ListarOrcamentos(UsuarioId, orcamentoListar, notificacao, cancellationToken);
 
         return Responder(notificacao, 200, "Orçamentos encontrados.", MontarOrcamentoMensal(orcamentoMensal));
     }

@@ -7,11 +7,11 @@ public interface ICategoriaRepository
 {
     Task AdicionarCategoria(Categoria categoria, CancellationToken cancellationToken);
 
-    Task<Categoria> ObterCategoriaPorId(Guid idCategoria, CancellationToken cancellationToken);
+    Task<Categoria> ObterCategoriaPorId(Guid idUsuario, Guid idCategoria, CancellationToken cancellationToken);
 
-    Task<bool> ExisteCategoriaComNome(string nome, TipoCategoriaEnum tipoCategoria, Guid idCategoriaIgnorada, CancellationToken cancellationToken);
+    Task<bool> ExisteCategoriaComNome(Guid idUsuario, string nome, TipoCategoriaEnum tipoCategoria, Guid idCategoriaIgnorada, CancellationToken cancellationToken);
 
-    Task<IReadOnlyList<Categoria>> ListarCategorias(TipoCategoriaEnum? tipoCategoria, CancellationToken cancellationToken);
+    Task<IReadOnlyList<Categoria>> ListarCategorias(Guid idUsuario, TipoCategoriaEnum? tipoCategoria, CancellationToken cancellationToken);
 
     Task RemoverCategoria(Categoria categoria, CancellationToken cancellationToken);
 }

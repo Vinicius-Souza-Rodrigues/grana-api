@@ -19,7 +19,7 @@ public sealed class ResumoController(IResumoService resumoService) : ApiControll
     {
         var notificacao = new Notificacao();
 
-        var resumo = await resumoService.ObterResumoMensal(resumoMensal, notificacao, cancellationToken);
+        var resumo = await resumoService.ObterResumoMensal(UsuarioId, resumoMensal, notificacao, cancellationToken);
 
         return Responder(notificacao, 200, "Resumo do mês encontrado.", MontarResumo(resumo));
     }

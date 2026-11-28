@@ -14,6 +14,13 @@ public sealed class CategoriaConfiguration : IEntityTypeConfiguration<Categoria>
 
         builder.Property(c => c.Id).ValueGeneratedNever();
 
+        builder.Property(c => c.IdUsuario).IsRequired();
+
+        builder.HasOne<Usuario>()
+            .WithMany()
+            .HasForeignKey(c => c.IdUsuario)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.Property(c => c.Nome)
             .IsRequired()
             .HasMaxLength(Categoria.TamanhoMaximoNome);
@@ -22,6 +29,6 @@ public sealed class CategoriaConfiguration : IEntityTypeConfiguration<Categoria>
 
         builder.Property(c => c.OrcamentoMensal);
 
-        builder.HasIndex(c => new { c.TipoCategoria, c.Nome }).IsUnique();
+        builder.HasIndex(c => new { c.IdUsuario, c.TipoCategoria, c.Nome }).IsUnique();
     }
 }

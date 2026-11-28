@@ -7,13 +7,13 @@ namespace Application.Interfaces;
 
 public interface ILancamentoService
 {
-    Task<Lancamento> CriarLancamento(LancamentoCriarDto dto, Notificacao notificacao, CancellationToken cancellationToken);
+    Task<Lancamento> CriarLancamento(Guid idUsuario, LancamentoCriarDto dto, Notificacao notificacao, CancellationToken cancellationToken);
 
-    Task<Lancamento> ObterLancamentoPorId(Guid idLancamento, Notificacao notificacao, CancellationToken cancellationToken);
+    Task<Lancamento> ObterLancamentoPorId(Guid idUsuario, Guid idLancamento, Notificacao notificacao, CancellationToken cancellationToken);
 
-    Task<PaginacaoPrincipal<Lancamento>> ListarLancamentos(LancamentoListarDto dto, Notificacao notificacao, CancellationToken cancellationToken);
+    Task<PaginacaoPrincipal<Lancamento>> ListarLancamentos(Guid idUsuario, LancamentoListarDto dto, Notificacao notificacao, CancellationToken cancellationToken);
 
-    Task<Lancamento> EditarLancamento(Guid idLancamento, LancamentoEditarDto dto, Notificacao notificacao, CancellationToken cancellationToken);
+    Task<Lancamento> EditarLancamento(Guid idUsuario, Guid idLancamento, LancamentoEditarDto dto, Notificacao notificacao, CancellationToken cancellationToken);
 
-    Task ExcluirLancamento(Guid idLancamento, Notificacao notificacao, CancellationToken cancellationToken);
+    Task ExcluirLancamento(Guid idUsuario, Guid idLancamento, Notificacao notificacao, CancellationToken cancellationToken);
 }

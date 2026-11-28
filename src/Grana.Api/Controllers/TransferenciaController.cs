@@ -21,7 +21,7 @@ public sealed class TransferenciaController(ITransferenciaService transferenciaS
     {
         var notificacao = new Notificacao();
 
-        var transferencia = await transferenciaService.CriarTransferencia(transferenciaCriar, notificacao, cancellationToken);
+        var transferencia = await transferenciaService.CriarTransferencia(UsuarioId, transferenciaCriar, notificacao, cancellationToken);
 
         return ResponderCriado(notificacao, nameof(ObterTransferenciaPorId), new { id = transferencia?.Id }, "Transferência realizada com sucesso.", MontarComSaldos(transferencia));
     }
@@ -34,7 +34,7 @@ public sealed class TransferenciaController(ITransferenciaService transferenciaS
     {
         var notificacao = new Notificacao();
 
-        var transferencias = await transferenciaService.ListarTransferencias(transferenciaListar, notificacao, cancellationToken);
+        var transferencias = await transferenciaService.ListarTransferencias(UsuarioId, transferenciaListar, notificacao, cancellationToken);
 
         return Responder(notificacao, 200, "Transferências encontradas.", transferencias?.Select(MontarItem).ToList());
     }
@@ -47,7 +47,7 @@ public sealed class TransferenciaController(ITransferenciaService transferenciaS
     {
         var notificacao = new Notificacao();
 
-        var transferencia = await transferenciaService.ObterTransferenciaPorId(id, notificacao, cancellationToken);
+        var transferencia = await transferenciaService.ObterTransferenciaPorId(UsuarioId, id, notificacao, cancellationToken);
 
         return Responder(notificacao, 200, "Transferência encontrada.", MontarDetalhe(transferencia));
     }
@@ -62,7 +62,7 @@ public sealed class TransferenciaController(ITransferenciaService transferenciaS
     {
         var notificacao = new Notificacao();
 
-        await transferenciaService.ExcluirTransferencia(id, notificacao, cancellationToken);
+        await transferenciaService.ExcluirTransferencia(UsuarioId, id, notificacao, cancellationToken);
 
         return ResponderSemConteudo(notificacao);
     }

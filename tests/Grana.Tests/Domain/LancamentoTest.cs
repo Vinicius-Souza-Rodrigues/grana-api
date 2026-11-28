@@ -2,14 +2,16 @@ using Domain.Enums;
 using Domain.Models;
 using Grana.Domain.Notificacoes;
 
+using Tests.Shared;
+
 namespace Tests.Domain;
 
 public sealed class LancamentoTest
 {
     private readonly Notificacao _notificacao = new();
-    private readonly Conta _conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
-    private readonly Categoria _despesa = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
-    private readonly Categoria _receita = Categoria.CriacaoCategoria("Salário", TipoCategoriaEnum.Receita, null, new Notificacao());
+    private readonly Conta _conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
+    private readonly Categoria _despesa = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
+    private readonly Categoria _receita = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Salário", TipoCategoriaEnum.Receita, null, new Notificacao());
 
     private static DateOnly Hoje => DateOnly.FromDateTime(DateTime.UtcNow);
 
@@ -142,7 +144,7 @@ public sealed class LancamentoTest
     public void AlterarCategoriaParaOutraDoMesmoTipo()
     {
         var lancamento = Lancamento.CriacaoLancamento(_conta, _despesa, 10, Hoje, null, new Notificacao());
-        var transporte = Categoria.CriacaoCategoria("Transporte", TipoCategoriaEnum.Despesa, null, new Notificacao());
+        var transporte = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Transporte", TipoCategoriaEnum.Despesa, null, new Notificacao());
 
         lancamento.AlterarCategoria(transporte, _notificacao);
 
@@ -166,7 +168,7 @@ public sealed class LancamentoTest
     public void EditarLancamentoComDadosValidos()
     {
         var lancamento = Lancamento.CriacaoLancamento(_conta, _despesa, 10, Hoje, null, new Notificacao());
-        var transporte = Categoria.CriacaoCategoria("Transporte", TipoCategoriaEnum.Despesa, null, new Notificacao());
+        var transporte = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Transporte", TipoCategoriaEnum.Despesa, null, new Notificacao());
 
         lancamento.Editar(transporte, 30m, Hoje.AddDays(-1), "  Uber  ", _notificacao);
 

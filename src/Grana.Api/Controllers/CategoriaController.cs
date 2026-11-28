@@ -20,7 +20,7 @@ public sealed class CategoriaController(ICategoriaService categoriaService) : Ap
     {
         var notificacao = new Notificacao();
 
-        var categoria = await categoriaService.CriarCategoria(categoriaCriar, notificacao, cancellationToken);
+        var categoria = await categoriaService.CriarCategoria(UsuarioId, categoriaCriar, notificacao, cancellationToken);
 
         return ResponderCriado(notificacao, nameof(ObterCategoriaPorId), new { id = categoria?.Id }, "Categoria criada com sucesso.", MontarDetalhe(categoria));
     }
@@ -33,7 +33,7 @@ public sealed class CategoriaController(ICategoriaService categoriaService) : Ap
     {
         var notificacao = new Notificacao();
 
-        var categorias = await categoriaService.ListarCategorias(tipo, notificacao, cancellationToken);
+        var categorias = await categoriaService.ListarCategorias(UsuarioId, tipo, notificacao, cancellationToken);
 
         return Responder(notificacao, 200, "Categorias encontradas.", categorias?.Select(MontarDetalhe).ToList());
     }
@@ -46,7 +46,7 @@ public sealed class CategoriaController(ICategoriaService categoriaService) : Ap
     {
         var notificacao = new Notificacao();
 
-        var categoria = await categoriaService.ObterCategoriaPorId(id, notificacao, cancellationToken);
+        var categoria = await categoriaService.ObterCategoriaPorId(UsuarioId, id, notificacao, cancellationToken);
 
         return Responder(notificacao, 200, "Categoria encontrada.", MontarDetalhe(categoria));
     }
@@ -61,7 +61,7 @@ public sealed class CategoriaController(ICategoriaService categoriaService) : Ap
     {
         var notificacao = new Notificacao();
 
-        var categoria = await categoriaService.EditarCategoria(id, categoriaEditar, notificacao, cancellationToken);
+        var categoria = await categoriaService.EditarCategoria(UsuarioId, id, categoriaEditar, notificacao, cancellationToken);
 
         return Responder(notificacao, 200, "Categoria atualizada com sucesso.", MontarDetalhe(categoria));
     }
@@ -75,7 +75,7 @@ public sealed class CategoriaController(ICategoriaService categoriaService) : Ap
     {
         var notificacao = new Notificacao();
 
-        await categoriaService.ExcluirCategoria(id, notificacao, cancellationToken);
+        await categoriaService.ExcluirCategoria(UsuarioId, id, notificacao, cancellationToken);
 
         return ResponderSemConteudo(notificacao);
     }

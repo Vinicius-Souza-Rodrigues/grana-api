@@ -12,6 +12,7 @@ public sealed class Transferencia
     private Transferencia(Conta contaOrigem, Conta contaDestino, decimal valor, DateOnly data, string descricao)
     {
         Id = Guid.NewGuid();
+        IdUsuario = contaOrigem.IdUsuario;
         IdContaOrigem = contaOrigem.Id;
         ContaOrigem = contaOrigem;
         IdContaDestino = contaDestino.Id;
@@ -23,6 +24,7 @@ public sealed class Transferencia
     }
 
     public Guid Id { get; private set; }
+    public Guid IdUsuario { get; private set; }
     public Guid IdContaOrigem { get; private set; }
     public Conta ContaOrigem { get; private set; }
     public Guid IdContaDestino { get; private set; }

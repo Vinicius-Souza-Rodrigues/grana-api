@@ -27,7 +27,7 @@ public sealed class ConcorrenciaTest
         => JsonDocument.Parse(JsonSerializer.Serialize(resultado.Value)).RootElement;
 
     private static LancamentoController CriarLancamentoController(GranaDbContext contexto)
-        => new(new LancamentoService(new LancamentoRepository(contexto), new ContaRepository(contexto), new CategoriaRepository(contexto), new UnitOfWork(contexto)));
+        => UsuarioDeTeste.Logar(new LancamentoController(new LancamentoService(new LancamentoRepository(contexto), new ContaRepository(contexto), new CategoriaRepository(contexto), new UnitOfWork(contexto))));
 
     [Fact]
     public async Task DoisDebitosSimultaneosUmPassaEOOutroRecebeConflito()
@@ -37,13 +37,13 @@ public sealed class ConcorrenciaTest
 
         using var primeiro = NovoContexto();
         using var segundo = NovoContexto();
-        await new ContaRepository(segundo).ObterContaPorId(conta.Id, CancellationToken.None);
+        await new ContaRepository(segundo).ObterContaPorId(UsuarioDeTeste.Id, conta.Id, CancellationToken.None);
 
         var resultadoPrimeiro = await CriarLancamentoController(primeiro).CriarLancamento(new LancamentoCriarDto(conta.Id, categoria.Id, 80m, Hoje, null), CancellationToken.None);
         var resultadoSegundo = Assert.IsType<ObjectResult>(await CriarLancamentoController(segundo).CriarLancamento(new LancamentoCriarDto(conta.Id, categoria.Id, 80m, Hoje, null), CancellationToken.None));
 
         using var leitura = NovoContexto();
-        var contaSalva = await new ContaRepository(leitura).ObterContaPorId(conta.Id, CancellationToken.None);
+        var contaSalva = await new ContaRepository(leitura).ObterContaPorId(UsuarioDeTeste.Id, conta.Id, CancellationToken.None);
         var erros = LerJson(resultadoSegundo).GetProperty("erros");
 
         Assert.Equal(201, Assert.IsType<CreatedAtActionResult>(resultadoPrimeiro).StatusCode);
@@ -62,13 +62,13 @@ public sealed class ConcorrenciaTest
 
         using var primeiro = NovoContexto();
         using var segundo = NovoContexto();
-        await new ContaRepository(segundo).ObterContaPorId(origem.Id, CancellationToken.None);
-        await new ContaRepository(segundo).ObterContaPorId(destino.Id, CancellationToken.None);
+        await new ContaRepository(segundo).ObterContaPorId(UsuarioDeTeste.Id, origem.Id, CancellationToken.None);
+        await new ContaRepository(segundo).ObterContaPorId(UsuarioDeTeste.Id, destino.Id, CancellationToken.None);
 
         var transferenciaPrimeira = await new TransferenciaService(new TransferenciaRepository(primeiro), new ContaRepository(primeiro), new UnitOfWork(primeiro))
-            .CriarTransferencia(new TransferenciaCriarDto(origem.Id, destino.Id, 70m, Hoje, null), notificacaoPrimeira, CancellationToken.None);
+            .CriarTransferencia(UsuarioDeTeste.Id, new TransferenciaCriarDto(origem.Id, destino.Id, 70m, Hoje, null), notificacaoPrimeira, CancellationToken.None);
         var transferenciaSegunda = await new TransferenciaService(new TransferenciaRepository(segundo), new ContaRepository(segundo), new UnitOfWork(segundo))
-            .CriarTransferencia(new TransferenciaCriarDto(origem.Id, destino.Id, 70m, Hoje, null), notificacaoSegunda, CancellationToken.None);
+            .CriarTransferencia(UsuarioDeTeste.Id, new TransferenciaCriarDto(origem.Id, destino.Id, 70m, Hoje, null), notificacaoSegunda, CancellationToken.None);
 
         using var leitura = NovoContexto();
         var contaRepositorio = new ContaRepository(leitura);
@@ -78,8 +78,8 @@ public sealed class ConcorrenciaTest
         Assert.Null(transferenciaSegunda);
         Assert.Equal(TipoNotificacaoEnum.Conflito, notificacaoSegunda.Tipo);
         Assert.Equal(MensagemConflito, Assert.Single(notificacaoSegunda.Notificacoes));
-        Assert.Equal(30m, (await contaRepositorio.ObterContaPorId(origem.Id, CancellationToken.None)).Saldo);
-        Assert.Equal(70m, (await contaRepositorio.ObterContaPorId(destino.Id, CancellationToken.None)).Saldo);
+        Assert.Equal(30m, (await contaRepositorio.ObterContaPorId(UsuarioDeTeste.Id, origem.Id, CancellationToken.None)).Saldo);
+        Assert.Equal(70m, (await contaRepositorio.ObterContaPorId(UsuarioDeTeste.Id, destino.Id, CancellationToken.None)).Saldo);
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public sealed class ConcorrenciaTest
         var conta = await SalvarConta("Nubank", 100m);
 
         using var contexto = NovoContexto();
-        var contaCarregada = await new ContaRepository(contexto).ObterContaPorId(conta.Id, CancellationToken.None);
+        var contaCarregada = await new ContaRepository(contexto).ObterContaPorId(UsuarioDeTeste.Id, conta.Id, CancellationToken.None);
         var versaoAnterior = contexto.Entry(contaCarregada).Property<Guid>(ContaConfiguration.Versao).CurrentValue;
 
         contaCarregada.Debitar(10m, new Notificacao());
@@ -115,13 +115,13 @@ public sealed class ConcorrenciaTest
         using var leitura = NovoContexto();
 
         Assert.Equal(201, Assert.IsType<CreatedAtActionResult>(resultado).StatusCode);
-        Assert.Equal(40m, (await new ContaRepository(leitura).ObterContaPorId(conta.Id, CancellationToken.None)).Saldo);
+        Assert.Equal(40m, (await new ContaRepository(leitura).ObterContaPorId(UsuarioDeTeste.Id, conta.Id, CancellationToken.None)).Saldo);
     }
 
     private async Task<Conta> SalvarConta(string nome, decimal saldo)
     {
         using var contexto = NovoContexto();
-        var conta = Conta.CriacaoConta(nome, TipoContaEnum.Corrente, saldo, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, nome, TipoContaEnum.Corrente, saldo, new Notificacao());
         await new ContaRepository(contexto).AdicionarConta(conta, CancellationToken.None);
         await contexto.SaveChangesAsync();
 
@@ -131,7 +131,7 @@ public sealed class ConcorrenciaTest
     private async Task<Categoria> SalvarCategoria(string nome, TipoCategoriaEnum tipo)
     {
         using var contexto = NovoContexto();
-        var categoria = Categoria.CriacaoCategoria(nome, tipo, null, new Notificacao());
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, nome, tipo, null, new Notificacao());
         await new CategoriaRepository(contexto).AdicionarCategoria(categoria, CancellationToken.None);
         await contexto.SaveChangesAsync();
 
