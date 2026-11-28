@@ -6,5 +6,5 @@ namespace Application.Interfaces;
 
 public interface IResumoService
 {
-    Task<ResumoMensal> ObterResumoMensal(ResumoMensalDto dto, Notificacao notificacao, CancellationToken cancellationToken);
+    Task<ResumoMensal> ObterResumoMensal(Guid idUsuario, ResumoMensalDto dto, Notificacao notificacao, CancellationToken cancellationToken);
 }

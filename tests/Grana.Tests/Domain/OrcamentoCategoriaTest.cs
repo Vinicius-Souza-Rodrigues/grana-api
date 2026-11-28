@@ -2,12 +2,14 @@ using Domain.Enums;
 using Domain.Models;
 using Grana.Domain.Notificacoes;
 
+using Tests.Shared;
+
 namespace Tests.Domain;
 
 public sealed class OrcamentoCategoriaTest
 {
     private static Categoria CriarCategoria(TipoCategoriaEnum tipo, decimal? orcamentoMensal)
-        => Categoria.CriacaoCategoria("Mercado", tipo, orcamentoMensal, new Notificacao());
+        => Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", tipo, orcamentoMensal, new Notificacao());
 
     [Fact]
     public void CalcularOrcamentoComGastoDe80Porcento()

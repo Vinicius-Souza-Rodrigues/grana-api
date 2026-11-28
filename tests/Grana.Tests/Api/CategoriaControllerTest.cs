@@ -29,7 +29,7 @@ public sealed class CategoriaControllerTest
     {
         _categoriaRepositorio = new CategoriaRepository(_contexto);
         _lancamentoRepositorio = new LancamentoRepository(_contexto);
-        _controller = new CategoriaController(new CategoriaService(_categoriaRepositorio, _lancamentoRepositorio, new UnitOfWork(_contexto)));
+        _controller = UsuarioDeTeste.Logar(new CategoriaController(new CategoriaService(_categoriaRepositorio, _lancamentoRepositorio, new UnitOfWork(_contexto))));
     }
 
     private static JsonElement LerJson(ObjectResult resultado)
@@ -235,15 +235,15 @@ public sealed class CategoriaControllerTest
         var resultado = Assert.IsType<NoContentResult>(await _controller.ExcluirCategoria(id, CancellationToken.None));
 
         Assert.Equal(204, resultado.StatusCode);
-        Assert.Null(await _categoriaRepositorio.ObterCategoriaPorId(id, CancellationToken.None));
+        Assert.Null(await _categoriaRepositorio.ObterCategoriaPorId(UsuarioDeTeste.Id, id, CancellationToken.None));
     }
 
     [Fact]
     public async Task ExcluirCategoriaComLancamentos()
     {
         var id = await CriarCategoria("Alimentação", "Despesa", null);
-        var categoria = await _categoriaRepositorio.ObterCategoriaPorId(id, CancellationToken.None);
-        var lancamento = Lancamento.CriacaoLancamento(Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 100m, new Notificacao()), categoria, 50, DateOnly.FromDateTime(DateTime.UtcNow), null, new Notificacao());
+        var categoria = await _categoriaRepositorio.ObterCategoriaPorId(UsuarioDeTeste.Id, id, CancellationToken.None);
+        var lancamento = Lancamento.CriacaoLancamento(Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 100m, new Notificacao()), categoria, 50, DateOnly.FromDateTime(DateTime.UtcNow), null, new Notificacao());
         await _lancamentoRepositorio.AdicionarLancamento(lancamento, CancellationToken.None);
         await _contexto.SaveChangesAsync();
 
@@ -251,7 +251,7 @@ public sealed class CategoriaControllerTest
 
         Assert.Equal(400, resultado.StatusCode);
         Assert.Equal("Não é possível excluir uma categoria com lançamentos.", LerJson(resultado).GetProperty("erros")[0].GetString());
-        Assert.NotNull(await _categoriaRepositorio.ObterCategoriaPorId(id, CancellationToken.None));
+        Assert.NotNull(await _categoriaRepositorio.ObterCategoriaPorId(UsuarioDeTeste.Id, id, CancellationToken.None));
     }
 
     [Fact]

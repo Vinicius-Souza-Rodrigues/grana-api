@@ -2,19 +2,21 @@ using Domain.Enums;
 using Domain.Models;
 using Grana.Domain.Notificacoes;
 
+using Tests.Shared;
+
 namespace Tests.Domain;
 
 public sealed class TransferenciaTest
 {
     private readonly Notificacao _notificacao = new();
-    private readonly Conta _origem = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
-    private readonly Conta _destino = Conta.CriacaoConta("Inter", TipoContaEnum.Poupanca, 50m, new Notificacao());
+    private readonly Conta _origem = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
+    private readonly Conta _destino = Conta.CriacaoConta(UsuarioDeTeste.Id, "Inter", TipoContaEnum.Poupanca, 50m, new Notificacao());
 
     private static DateOnly Hoje => DateOnly.FromDateTime(DateTime.UtcNow);
 
     private static Conta CriarContaDesativada(string nome)
     {
-        var conta = Conta.CriacaoConta(nome, TipoContaEnum.Corrente, 0m, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, nome, TipoContaEnum.Corrente, 0m, new Notificacao());
         conta.Desativar(new Notificacao());
 
         return conta;
@@ -161,7 +163,7 @@ public sealed class TransferenciaTest
     [Fact]
     public void EfetivarTransferenciaComDestinoDesativadoDepoisDeCriada()
     {
-        var destino = Conta.CriacaoConta("Inter", TipoContaEnum.Poupanca, 0m, new Notificacao());
+        var destino = Conta.CriacaoConta(UsuarioDeTeste.Id, "Inter", TipoContaEnum.Poupanca, 0m, new Notificacao());
         var transferencia = Transferencia.CriacaoTransferencia(_origem, destino, 40m, Hoje, null, new Notificacao());
         destino.Desativar(new Notificacao());
 

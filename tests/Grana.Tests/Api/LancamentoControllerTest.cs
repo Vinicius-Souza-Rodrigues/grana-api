@@ -9,6 +9,7 @@ using Grana.Domain.Notificacoes;
 using Infraestructure.Data;
 using Infraestructure.Repositories;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
 using Tests.Shared;
 
 namespace Tests.Api;
@@ -31,7 +32,7 @@ public sealed class LancamentoControllerTest
         _lancamentoRepositorio = new LancamentoRepository(_contexto);
         _contaRepositorio = new ContaRepository(_contexto);
         _categoriaRepositorio = new CategoriaRepository(_contexto);
-        _controller = new LancamentoController(new LancamentoService(_lancamentoRepositorio, _contaRepositorio, _categoriaRepositorio, new UnitOfWork(_contexto)));
+        _controller = UsuarioDeTeste.Logar(new LancamentoController(new LancamentoService(_lancamentoRepositorio, _contaRepositorio, _categoriaRepositorio, new UnitOfWork(_contexto))));
     }
 
     private static DateOnly Hoje => DateOnly.FromDateTime(DateTime.UtcNow);
@@ -80,7 +81,7 @@ public sealed class LancamentoControllerTest
         Assert.Equal(1, erros.GetArrayLength());
         Assert.Equal("Saldo insuficiente.", erros[0].GetString());
         Assert.Equal(100m, conta.Saldo);
-        Assert.False(await _lancamentoRepositorio.ExisteLancamentoComCategoria(categoria.Id, CancellationToken.None));
+        Assert.False(await _lancamentoRepositorio.ExisteLancamentoComCategoria(UsuarioDeTeste.Id, categoria.Id, CancellationToken.None));
     }
 
     [Fact]
@@ -340,7 +341,7 @@ public sealed class LancamentoControllerTest
 
         var resultado = Assert.IsType<ObjectResult>(await _controller.EditarLancamento(id, new LancamentoEditarDto(categoria.Id, 100m, Hoje, "Alterado"), CancellationToken.None));
 
-        var lancamento = await _lancamentoRepositorio.ObterLancamentoPorId(id, CancellationToken.None);
+        var lancamento = await _lancamentoRepositorio.ObterLancamentoPorId(UsuarioDeTeste.Id, id, CancellationToken.None);
         Assert.Equal(400, resultado.StatusCode);
         Assert.Equal("Saldo insuficiente.", LerJson(resultado).GetProperty("erros")[0].GetString());
         Assert.Equal(10m, conta.Saldo);
@@ -358,7 +359,7 @@ public sealed class LancamentoControllerTest
 
         var resultado = Assert.IsType<ObjectResult>(await _controller.EditarLancamento(id, new LancamentoEditarDto(salario.Id, 50m, Hoje, null), CancellationToken.None));
 
-        var lancamento = await _lancamentoRepositorio.ObterLancamentoPorId(id, CancellationToken.None);
+        var lancamento = await _lancamentoRepositorio.ObterLancamentoPorId(UsuarioDeTeste.Id, id, CancellationToken.None);
         Assert.Equal(400, resultado.StatusCode);
         Assert.Equal("A nova categoria precisa ser do mesmo tipo do lançamento.", LerJson(resultado).GetProperty("erros")[0].GetString());
         Assert.Equal(mercado.Id, lancamento.IdCategoria);
@@ -460,7 +461,7 @@ public sealed class LancamentoControllerTest
 
         Assert.Equal(204, resultado.StatusCode);
         Assert.Equal(130m, conta.Saldo);
-        Assert.Null(await _lancamentoRepositorio.ObterLancamentoPorId(id, CancellationToken.None));
+        Assert.Null(await _lancamentoRepositorio.ObterLancamentoPorId(UsuarioDeTeste.Id, id, CancellationToken.None));
     }
 
     [Fact]
@@ -478,7 +479,7 @@ public sealed class LancamentoControllerTest
         Assert.Equal(400, resultado.StatusCode);
         Assert.Equal("Saldo insuficiente.", LerJson(resultado).GetProperty("erros")[0].GetString());
         Assert.Equal(20m, conta.Saldo);
-        Assert.NotNull(await _lancamentoRepositorio.ObterLancamentoPorId(id, CancellationToken.None));
+        Assert.NotNull(await _lancamentoRepositorio.ObterLancamentoPorId(UsuarioDeTeste.Id, id, CancellationToken.None));
     }
 
     [Fact]
@@ -507,7 +508,7 @@ public sealed class LancamentoControllerTest
 
         Assert.Equal(400, resultado.StatusCode);
         Assert.Equal(0m, conta.Saldo);
-        Assert.NotNull(await _lancamentoRepositorio.ObterLancamentoPorId(id, CancellationToken.None));
+        Assert.NotNull(await _lancamentoRepositorio.ObterLancamentoPorId(UsuarioDeTeste.Id, id, CancellationToken.None));
     }
 
     [Fact]
@@ -538,9 +539,25 @@ public sealed class LancamentoControllerTest
         return lancamento;
     }
 
+    [Fact]
+    public async Task LancarNaContaDeOutroUsuarioRetorna404SemMexerNoSaldo()
+    {
+        var contaDeOutro = Conta.CriacaoConta(Guid.NewGuid(), "Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
+        await _contaRepositorio.AdicionarConta(contaDeOutro, CancellationToken.None);
+        await _contexto.SaveChangesAsync();
+        var categoria = await CriarCategoria("Mercado", TipoCategoriaEnum.Despesa, null);
+
+        var resultado = Assert.IsType<ObjectResult>(await _controller.CriarLancamento(new LancamentoCriarDto(contaDeOutro.Id, categoria.Id, 50m, Hoje, null), CancellationToken.None));
+
+        Assert.Equal(404, resultado.StatusCode);
+        Assert.Equal("Conta não encontrada.", LerJson(resultado).GetProperty("erros")[0].GetString());
+        Assert.Equal(100m, contaDeOutro.Saldo);
+        Assert.Equal(0, await _contexto.Lancamentos.CountAsync());
+    }
+
     private async Task<Conta> CriarConta(decimal saldo, string nome = "Nubank")
     {
-        var conta = Conta.CriacaoConta(nome, TipoContaEnum.Corrente, saldo, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, nome, TipoContaEnum.Corrente, saldo, new Notificacao());
         await _contaRepositorio.AdicionarConta(conta, CancellationToken.None);
         await _contexto.SaveChangesAsync();
 
@@ -549,7 +566,7 @@ public sealed class LancamentoControllerTest
 
     private async Task<Categoria> CriarCategoria(string nome, TipoCategoriaEnum tipo, decimal? orcamentoMensal)
     {
-        var categoria = Categoria.CriacaoCategoria(nome, tipo, orcamentoMensal, new Notificacao());
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, nome, tipo, orcamentoMensal, new Notificacao());
         await _categoriaRepositorio.AdicionarCategoria(categoria, CancellationToken.None);
         await _contexto.SaveChangesAsync();
 

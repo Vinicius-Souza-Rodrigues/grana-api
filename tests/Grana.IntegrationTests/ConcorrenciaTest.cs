@@ -25,12 +25,12 @@ public sealed class ConcorrenciaTest(GranaApiFactory factory) : TesteDeIntegraca
 
         using var escopoPrimeiro = Factory.Services.CreateScope();
         using var escopoSegundo = Factory.Services.CreateScope();
-        await escopoSegundo.ServiceProvider.GetRequiredService<GranaDbContext>().Contas.FirstAsync(c => c.Id == conta);
+        var idUsuario = (await escopoSegundo.ServiceProvider.GetRequiredService<GranaDbContext>().Contas.FirstAsync(c => c.Id == conta)).IdUsuario;
 
         await escopoPrimeiro.ServiceProvider.GetRequiredService<ILancamentoService>()
-            .CriarLancamento(new LancamentoCriarDto(conta, categoria, 80m, Hoje, null), notificacaoPrimeiro, CancellationToken.None);
+            .CriarLancamento(idUsuario, new LancamentoCriarDto(conta, categoria, 80m, Hoje, null), notificacaoPrimeiro, CancellationToken.None);
         await escopoSegundo.ServiceProvider.GetRequiredService<ILancamentoService>()
-            .CriarLancamento(new LancamentoCriarDto(conta, categoria, 80m, Hoje, null), notificacaoSegundo, CancellationToken.None);
+            .CriarLancamento(idUsuario, new LancamentoCriarDto(conta, categoria, 80m, Hoje, null), notificacaoSegundo, CancellationToken.None);
 
         var lancamentos = await LerDados(await Cliente.GetAsync($"api/lancamentos?contaId={conta}"));
 

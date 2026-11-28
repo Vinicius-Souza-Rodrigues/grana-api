@@ -16,9 +16,9 @@ public sealed class TransferenciaRepository(GranaDbContext contexto) : ITransfer
         await contexto.Transferencias.AddAsync(transferencia, cancellationToken);
     }
 
-    public Task<Transferencia> ObterTransferenciaPorId(Guid idTransferencia, CancellationToken cancellationToken)
+    public Task<Transferencia> ObterTransferenciaPorId(Guid idUsuario, Guid idTransferencia, CancellationToken cancellationToken)
     {
-        return TransferenciasCompletas.FirstOrDefaultAsync(t => t.Id == idTransferencia, cancellationToken);
+        return TransferenciasCompletas.FirstOrDefaultAsync(t => t.IdUsuario == idUsuario && t.Id == idTransferencia, cancellationToken);
     }
 
     public Task RemoverTransferencia(Transferencia transferencia, CancellationToken cancellationToken)
@@ -28,10 +28,11 @@ public sealed class TransferenciaRepository(GranaDbContext contexto) : ITransfer
         return Task.CompletedTask;
     }
 
-    public async Task<IReadOnlyList<Transferencia>> ListarTransferencias(FiltroTransferencia filtro, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Transferencia>> ListarTransferencias(Guid idUsuario, FiltroTransferencia filtro, CancellationToken cancellationToken)
     {
         return await TransferenciasCompletas
             .Where(t =>
+                t.IdUsuario == idUsuario &&
                 (filtro.IdConta == null || t.IdContaOrigem == filtro.IdConta || t.IdContaDestino == filtro.IdConta) &&
                 (filtro.DataInicio == null || t.Data >= filtro.DataInicio) &&
                 (filtro.DataFim == null || t.Data <= filtro.DataFim))

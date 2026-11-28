@@ -8,16 +8,16 @@ namespace Application.Services;
 
 public sealed class ContaService(IContaRepository contaRepository, IUnitOfWork unitOfWork) : IContaService
 {
-    public async Task<Conta> CriarConta(ContaCriarDto dto, Notificacao notificacao, CancellationToken cancellationToken)
+    public async Task<Conta> CriarConta(Guid idUsuario, ContaCriarDto dto, Notificacao notificacao, CancellationToken cancellationToken)
     {
         Enum.TryParse(dto.tipo, true, out TipoContaEnum tipoConta);
 
-        var conta = Conta.CriacaoConta(dto.nome, tipoConta, dto.saldoInicial, notificacao);
+        var conta = Conta.CriacaoConta(idUsuario, dto.nome, tipoConta, dto.saldoInicial, notificacao);
 
         if (notificacao.TemNotificacoes)
             return null;
 
-        if (await contaRepository.ExisteContaAtivaComNome(conta.Nome, conta.Id, cancellationToken))
+        if (await contaRepository.ExisteContaAtivaComNome(idUsuario, conta.Nome, conta.Id, cancellationToken))
         {
             notificacao.AdicionarConflito("Já existe uma conta ativa com esse nome.");
             return null;
@@ -32,9 +32,9 @@ public sealed class ContaService(IContaRepository contaRepository, IUnitOfWork u
         return conta;
     }
 
-    public async Task<Conta> ObterContaPorId(Guid idConta, Notificacao notificacao, CancellationToken cancellationToken)
+    public async Task<Conta> ObterContaPorId(Guid idUsuario, Guid idConta, Notificacao notificacao, CancellationToken cancellationToken)
     {
-        var conta = await contaRepository.ObterContaPorId(idConta, cancellationToken);
+        var conta = await contaRepository.ObterContaPorId(idUsuario, idConta, cancellationToken);
 
         if (conta is null)
             notificacao.AdicionarNaoEncontrado("Conta não encontrada.");
@@ -42,14 +42,14 @@ public sealed class ContaService(IContaRepository contaRepository, IUnitOfWork u
         return conta;
     }
 
-    public Task<IReadOnlyList<Conta>> ListarContas(bool incluirInativas, CancellationToken cancellationToken)
+    public Task<IReadOnlyList<Conta>> ListarContas(Guid idUsuario, bool incluirInativas, CancellationToken cancellationToken)
     {
-        return contaRepository.ListarContas(incluirInativas, cancellationToken);
+        return contaRepository.ListarContas(idUsuario, incluirInativas, cancellationToken);
     }
 
-    public async Task<Conta> RenomearConta(Guid idConta, ContaRenomearDto dto, Notificacao notificacao, CancellationToken cancellationToken)
+    public async Task<Conta> RenomearConta(Guid idUsuario, Guid idConta, ContaRenomearDto dto, Notificacao notificacao, CancellationToken cancellationToken)
     {
-        var conta = await contaRepository.ObterContaPorId(idConta, cancellationToken);
+        var conta = await contaRepository.ObterContaPorId(idUsuario, idConta, cancellationToken);
 
         if (conta is null)
         {
@@ -57,7 +57,7 @@ public sealed class ContaService(IContaRepository contaRepository, IUnitOfWork u
             return null;
         }
 
-        if (await contaRepository.ExisteContaAtivaComNome(dto.nome?.Trim(), conta.Id, cancellationToken))
+        if (await contaRepository.ExisteContaAtivaComNome(idUsuario, dto.nome?.Trim(), conta.Id, cancellationToken))
         {
             notificacao.AdicionarConflito("Já existe uma conta ativa com esse nome.");
             return null;
@@ -76,9 +76,9 @@ public sealed class ContaService(IContaRepository contaRepository, IUnitOfWork u
         return conta;
     }
 
-    public async Task<Conta> DesativarConta(Guid idConta, Notificacao notificacao, CancellationToken cancellationToken)
+    public async Task<Conta> DesativarConta(Guid idUsuario, Guid idConta, Notificacao notificacao, CancellationToken cancellationToken)
     {
-        var conta = await contaRepository.ObterContaPorId(idConta, cancellationToken);
+        var conta = await contaRepository.ObterContaPorId(idUsuario, idConta, cancellationToken);
 
         if (conta is null)
         {
@@ -99,9 +99,9 @@ public sealed class ContaService(IContaRepository contaRepository, IUnitOfWork u
         return conta;
     }
 
-    public async Task<Conta> ReativarConta(Guid idConta, Notificacao notificacao, CancellationToken cancellationToken)
+    public async Task<Conta> ReativarConta(Guid idUsuario, Guid idConta, Notificacao notificacao, CancellationToken cancellationToken)
     {
-        var conta = await contaRepository.ObterContaPorId(idConta, cancellationToken);
+        var conta = await contaRepository.ObterContaPorId(idUsuario, idConta, cancellationToken);
 
         if (conta is null)
         {
@@ -109,7 +109,7 @@ public sealed class ContaService(IContaRepository contaRepository, IUnitOfWork u
             return null;
         }
 
-        if (await contaRepository.ExisteContaAtivaComNome(conta.Nome, conta.Id, cancellationToken))
+        if (await contaRepository.ExisteContaAtivaComNome(idUsuario, conta.Nome, conta.Id, cancellationToken))
         {
             notificacao.AdicionarConflito("Já existe uma conta ativa com esse nome.");
             return null;
@@ -128,11 +128,11 @@ public sealed class ContaService(IContaRepository contaRepository, IUnitOfWork u
         return conta;
     }
 
-    public async Task<Notificacao> CreditarConta(Guid idConta, decimal valorCredito, CancellationToken cancellationToken)
+    public async Task<Notificacao> CreditarConta(Guid idUsuario, Guid idConta, decimal valorCredito, CancellationToken cancellationToken)
     {
         var notificacao = new Notificacao();
 
-        var conta = await contaRepository.ObterContaPorId(idConta, cancellationToken);
+        var conta = await contaRepository.ObterContaPorId(idUsuario, idConta, cancellationToken);
 
         if (conta is null)
         {
@@ -148,11 +148,11 @@ public sealed class ContaService(IContaRepository contaRepository, IUnitOfWork u
         return notificacao;
     }
 
-    public async Task<Notificacao> DebitarConta(Guid idConta, decimal valorDebito, CancellationToken cancellationToken)
+    public async Task<Notificacao> DebitarConta(Guid idUsuario, Guid idConta, decimal valorDebito, CancellationToken cancellationToken)
     {
         var notificacao = new Notificacao();
 
-        var conta = await contaRepository.ObterContaPorId(idConta, cancellationToken);
+        var conta = await contaRepository.ObterContaPorId(idUsuario, idConta, cancellationToken);
 
         if (conta is null)
         {

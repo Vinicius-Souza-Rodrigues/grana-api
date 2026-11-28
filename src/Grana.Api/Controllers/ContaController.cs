@@ -21,7 +21,7 @@ public sealed class ContaController(IContaService contaService) : ApiController
     {
         var notificacao = new Notificacao();
 
-        var conta = await contaService.CriarConta(contaCriar, notificacao, cancellationToken);
+        var conta = await contaService.CriarConta(UsuarioId, contaCriar, notificacao, cancellationToken);
 
         return ResponderCriado(notificacao, nameof(ObterContaPorId), new { id = conta?.Id }, "Conta criada com sucesso.", MontarDetalhe(conta));
     }
@@ -33,7 +33,7 @@ public sealed class ContaController(IContaService contaService) : ApiController
     {
         var notificacao = new Notificacao();
 
-        var contas = await contaService.ListarContas(incluirInativas, cancellationToken);
+        var contas = await contaService.ListarContas(UsuarioId, incluirInativas, cancellationToken);
 
         return Responder(notificacao, 200, "Contas encontradas.", contas.Select(MontarItem).ToList());
     }
@@ -46,7 +46,7 @@ public sealed class ContaController(IContaService contaService) : ApiController
     {
         var notificacao = new Notificacao();
 
-        var conta = await contaService.ObterContaPorId(id, notificacao, cancellationToken);
+        var conta = await contaService.ObterContaPorId(UsuarioId, id, notificacao, cancellationToken);
 
         return Responder(notificacao, 200, "Conta encontrada.", MontarDetalhe(conta));
     }
@@ -61,7 +61,7 @@ public sealed class ContaController(IContaService contaService) : ApiController
     {
         var notificacao = new Notificacao();
 
-        var conta = await contaService.RenomearConta(id, contaRenomear, notificacao, cancellationToken);
+        var conta = await contaService.RenomearConta(UsuarioId, id, contaRenomear, notificacao, cancellationToken);
 
         return Responder(notificacao, 200, "Conta atualizada com sucesso.", MontarDetalhe(conta));
     }
@@ -76,7 +76,7 @@ public sealed class ContaController(IContaService contaService) : ApiController
     {
         var notificacao = new Notificacao();
 
-        var conta = await contaService.DesativarConta(id, notificacao, cancellationToken);
+        var conta = await contaService.DesativarConta(UsuarioId, id, notificacao, cancellationToken);
 
         return Responder(notificacao, 200, "Conta desativada com sucesso.", MontarDetalhe(conta));
     }
@@ -91,7 +91,7 @@ public sealed class ContaController(IContaService contaService) : ApiController
     {
         var notificacao = new Notificacao();
 
-        var conta = await contaService.ReativarConta(id, notificacao, cancellationToken);
+        var conta = await contaService.ReativarConta(UsuarioId, id, notificacao, cancellationToken);
 
         return Responder(notificacao, 200, "Conta reativada com sucesso.", MontarDetalhe(conta));
     }

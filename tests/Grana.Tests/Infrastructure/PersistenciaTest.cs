@@ -27,12 +27,12 @@ public sealed class PersistenciaTest
         using (var contexto = NovoContexto())
         {
             var service = new LancamentoService(new LancamentoRepository(contexto), new ContaRepository(contexto), new CategoriaRepository(contexto), new UnitOfWork(contexto));
-            await service.CriarLancamento(new LancamentoCriarDto(conta.Id, categoria.Id, 250m, Hoje, "Feira"), _notificacao, CancellationToken.None);
+            await service.CriarLancamento(UsuarioDeTeste.Id, new LancamentoCriarDto(conta.Id, categoria.Id, 250m, Hoje, "Feira"), _notificacao, CancellationToken.None);
         }
 
         using var leitura = NovoContexto();
         var salvo = Assert.Single(leitura.Lancamentos);
-        var lancamento = await new LancamentoRepository(leitura).ObterLancamentoPorId(salvo.Id, CancellationToken.None);
+        var lancamento = await new LancamentoRepository(leitura).ObterLancamentoPorId(UsuarioDeTeste.Id, salvo.Id, CancellationToken.None);
 
         Assert.False(_notificacao.TemNotificacoes);
         Assert.Equal("Nubank", lancamento.Conta.Nome);
@@ -50,18 +50,18 @@ public sealed class PersistenciaTest
         using (var contexto = NovoContexto())
         {
             var service = new LancamentoService(new LancamentoRepository(contexto), new ContaRepository(contexto), new CategoriaRepository(contexto), new UnitOfWork(contexto));
-            var lancamento = await service.CriarLancamento(new LancamentoCriarDto(conta.Id, categoria.Id, 250m, Hoje, null), _notificacao, CancellationToken.None);
+            var lancamento = await service.CriarLancamento(UsuarioDeTeste.Id, new LancamentoCriarDto(conta.Id, categoria.Id, 250m, Hoje, null), _notificacao, CancellationToken.None);
             idLancamento = lancamento.Id;
         }
 
         using (var contexto = NovoContexto())
         {
             var service = new LancamentoService(new LancamentoRepository(contexto), new ContaRepository(contexto), new CategoriaRepository(contexto), new UnitOfWork(contexto));
-            await service.EditarLancamento(idLancamento, new LancamentoEditarDto(categoria.Id, 400m, Hoje, "Feira do mês"), _notificacao, CancellationToken.None);
+            await service.EditarLancamento(UsuarioDeTeste.Id, idLancamento, new LancamentoEditarDto(categoria.Id, 400m, Hoje, "Feira do mês"), _notificacao, CancellationToken.None);
         }
 
         using var leitura = NovoContexto();
-        var editado = await new LancamentoRepository(leitura).ObterLancamentoPorId(idLancamento, CancellationToken.None);
+        var editado = await new LancamentoRepository(leitura).ObterLancamentoPorId(UsuarioDeTeste.Id, idLancamento, CancellationToken.None);
 
         Assert.False(_notificacao.TemNotificacoes);
         Assert.Equal(400m, editado.Valor);
@@ -78,11 +78,11 @@ public sealed class PersistenciaTest
         using (var contexto = NovoContexto())
         {
             var service = new TransferenciaService(new TransferenciaRepository(contexto), new ContaRepository(contexto), new UnitOfWork(contexto));
-            await service.CriarTransferencia(new TransferenciaCriarDto(origem.Id, destino.Id, 300m, Hoje, null), _notificacao, CancellationToken.None);
+            await service.CriarTransferencia(UsuarioDeTeste.Id, new TransferenciaCriarDto(origem.Id, destino.Id, 300m, Hoje, null), _notificacao, CancellationToken.None);
         }
 
         using var leitura = NovoContexto();
-        var transferencia = Assert.Single(await new TransferenciaRepository(leitura).ListarTransferencias(FiltroTransferencia.CriarFiltro(null, null, null, new Notificacao()), CancellationToken.None));
+        var transferencia = Assert.Single(await new TransferenciaRepository(leitura).ListarTransferencias(UsuarioDeTeste.Id, FiltroTransferencia.CriarFiltro(null, null, null, new Notificacao()), CancellationToken.None));
 
         Assert.False(_notificacao.TemNotificacoes);
         Assert.Equal(700m, transferencia.ContaOrigem.Saldo);
@@ -98,15 +98,15 @@ public sealed class PersistenciaTest
         using (var contexto = NovoContexto())
         {
             var service = new TransferenciaService(new TransferenciaRepository(contexto), new ContaRepository(contexto), new UnitOfWork(contexto));
-            await service.CriarTransferencia(new TransferenciaCriarDto(origem.Id, destino.Id, 300m, Hoje, null), _notificacao, CancellationToken.None);
+            await service.CriarTransferencia(UsuarioDeTeste.Id, new TransferenciaCriarDto(origem.Id, destino.Id, 300m, Hoje, null), _notificacao, CancellationToken.None);
         }
 
         using var leitura = NovoContexto();
 
         Assert.True(_notificacao.TemNotificacoes);
         Assert.Empty(leitura.Transferencias);
-        Assert.Equal(100m, (await new ContaRepository(leitura).ObterContaPorId(origem.Id, CancellationToken.None)).Saldo);
-        Assert.Equal(0m, (await new ContaRepository(leitura).ObterContaPorId(destino.Id, CancellationToken.None)).Saldo);
+        Assert.Equal(100m, (await new ContaRepository(leitura).ObterContaPorId(UsuarioDeTeste.Id, origem.Id, CancellationToken.None)).Saldo);
+        Assert.Equal(0m, (await new ContaRepository(leitura).ObterContaPorId(UsuarioDeTeste.Id, destino.Id, CancellationToken.None)).Saldo);
     }
 
     [Fact]
@@ -118,11 +118,11 @@ public sealed class PersistenciaTest
         using (var contexto = NovoContexto())
         {
             var service = new LancamentoService(new LancamentoRepository(contexto), new ContaRepository(contexto), new CategoriaRepository(contexto), new UnitOfWork(contexto));
-            await service.CriarLancamento(new LancamentoCriarDto(conta.Id, categoria.Id, 5000m, Hoje, null), _notificacao, CancellationToken.None);
+            await service.CriarLancamento(UsuarioDeTeste.Id, new LancamentoCriarDto(conta.Id, categoria.Id, 5000m, Hoje, null), _notificacao, CancellationToken.None);
         }
 
         using var leitura = NovoContexto();
-        var lancamento = Assert.Single(await new LancamentoRepository(leitura).ListarLancamentosDoMes(Hoje.Year, Hoje.Month, CancellationToken.None));
+        var lancamento = Assert.Single(await new LancamentoRepository(leitura).ListarLancamentosDoMes(UsuarioDeTeste.Id, Hoje.Year, Hoje.Month, CancellationToken.None));
 
         Assert.Equal("Salário", lancamento.Categoria.Nome);
     }
@@ -130,7 +130,7 @@ public sealed class PersistenciaTest
     private async Task<Conta> SalvarConta(string nome, decimal saldo)
     {
         using var contexto = NovoContexto();
-        var conta = Conta.CriacaoConta(nome, TipoContaEnum.Corrente, saldo, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, nome, TipoContaEnum.Corrente, saldo, new Notificacao());
         await new ContaRepository(contexto).AdicionarConta(conta, CancellationToken.None);
         await contexto.SaveChangesAsync();
 
@@ -140,7 +140,7 @@ public sealed class PersistenciaTest
     private async Task<Categoria> SalvarCategoria(string nome, TipoCategoriaEnum tipo)
     {
         using var contexto = NovoContexto();
-        var categoria = Categoria.CriacaoCategoria(nome, tipo, null, new Notificacao());
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, nome, tipo, null, new Notificacao());
         await new CategoriaRepository(contexto).AdicionarCategoria(categoria, CancellationToken.None);
         await contexto.SaveChangesAsync();
 

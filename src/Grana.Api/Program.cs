@@ -58,7 +58,7 @@ app.UseExceptionHandler();
 if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("SeedDemo"))
 {
     using var escopo = app.Services.CreateScope();
-    var seedDemo = new SeedDemo(escopo.ServiceProvider.GetRequiredService<GranaDbContext>());
+    var seedDemo = new SeedDemo(escopo.ServiceProvider.GetRequiredService<GranaDbContext>(), escopo.ServiceProvider.GetRequiredService<IHashSenha>());
     await seedDemo.Executar(DateOnly.FromDateTime(DateTime.UtcNow), CancellationToken.None);
 }
 

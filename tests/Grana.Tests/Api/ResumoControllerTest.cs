@@ -29,7 +29,7 @@ public sealed class ResumoControllerTest
     {
         _lancamentoRepositorio = new LancamentoRepository(_contexto);
         _contaRepositorio = new ContaRepository(_contexto);
-        _controller = new ResumoController(new ResumoService(_lancamentoRepositorio, _contaRepositorio));
+        _controller = UsuarioDeTeste.Logar(new ResumoController(new ResumoService(_lancamentoRepositorio, _contaRepositorio)));
     }
 
     private static JsonElement LerJson(ObjectResult resultado)
@@ -155,11 +155,11 @@ public sealed class ResumoControllerTest
     }
 
     private static Categoria CriarCategoria(string nome, TipoCategoriaEnum tipo)
-        => Categoria.CriacaoCategoria(nome, tipo, null, new Notificacao());
+        => Categoria.CriacaoCategoria(UsuarioDeTeste.Id, nome, tipo, null, new Notificacao());
 
     private async Task<Conta> CriarConta(string nome, decimal saldo)
     {
-        var conta = Conta.CriacaoConta(nome, TipoContaEnum.Corrente, saldo, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, nome, TipoContaEnum.Corrente, saldo, new Notificacao());
         await _contaRepositorio.AdicionarConta(conta, CancellationToken.None);
         await _contexto.SaveChangesAsync();
 

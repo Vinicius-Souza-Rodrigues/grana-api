@@ -14,6 +14,13 @@ public sealed class TransferenciaConfiguration : IEntityTypeConfiguration<Transf
 
         builder.Property(t => t.Id).ValueGeneratedNever();
 
+        builder.Property(t => t.IdUsuario).IsRequired();
+
+        builder.HasOne<Usuario>()
+            .WithMany()
+            .HasForeignKey(t => t.IdUsuario)
+            .OnDelete(DeleteBehavior.Restrict);
+
         builder.Property(t => t.Valor).IsRequired();
 
         builder.Property(t => t.Data).IsRequired();

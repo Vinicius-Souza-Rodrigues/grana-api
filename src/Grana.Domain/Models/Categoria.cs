@@ -9,15 +9,17 @@ public sealed class Categoria
     {
     }
 
-    private Categoria(string nome, TipoCategoriaEnum tipoCategoria, decimal? orcamentoMensal)
+    private Categoria(Guid idUsuario, string nome, TipoCategoriaEnum tipoCategoria, decimal? orcamentoMensal)
     {
         Id = Guid.NewGuid();
+        IdUsuario = idUsuario;
         Nome = nome;
         TipoCategoria = tipoCategoria;
         OrcamentoMensal = orcamentoMensal;
     }
 
     public Guid Id { get; private set; }
+    public Guid IdUsuario { get; private set; }
     public string Nome { get; private set; }
     public TipoCategoriaEnum TipoCategoria { get; private set; }
     public decimal? OrcamentoMensal { get; private set; }
@@ -26,7 +28,7 @@ public sealed class Categoria
     public const int TamanhoMaximoNome = 50;
     public const decimal PercentualAlertaOrcamento = 0.8m;
 
-    public static Categoria CriacaoCategoria(string nome, TipoCategoriaEnum tipoCategoria, decimal? orcamentoMensal, Notificacao notificacao)
+    public static Categoria CriacaoCategoria(Guid idUsuario, string nome, TipoCategoriaEnum tipoCategoria, decimal? orcamentoMensal, Notificacao notificacao)
     {
         nome = nome?.Trim();
 
@@ -40,7 +42,7 @@ public sealed class Categoria
         if (notificacao.TemNotificacoes)
             return null;
 
-        return new Categoria(nome, tipoCategoria, orcamentoMensal);
+        return new Categoria(idUsuario, nome, tipoCategoria, orcamentoMensal);
     }
 
     public void Editar(string nome, decimal? orcamentoMensal, Notificacao notificacao)

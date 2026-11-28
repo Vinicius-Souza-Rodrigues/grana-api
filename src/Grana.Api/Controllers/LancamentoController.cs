@@ -22,7 +22,7 @@ public sealed class LancamentoController(ILancamentoService lancamentoService) :
     {
         var notificacao = new Notificacao();
 
-        var lancamento = await lancamentoService.CriarLancamento(lancamentoCriar, notificacao, cancellationToken);
+        var lancamento = await lancamentoService.CriarLancamento(UsuarioId, lancamentoCriar, notificacao, cancellationToken);
 
         return ResponderCriado(notificacao, nameof(ObterLancamentoPorId), new { id = lancamento?.Id }, "Lançamento criado com sucesso.", MontarComSaldo(lancamento));
     }
@@ -37,7 +37,7 @@ public sealed class LancamentoController(ILancamentoService lancamentoService) :
     {
         var notificacao = new Notificacao();
 
-        var lancamento = await lancamentoService.EditarLancamento(id, lancamentoEditar, notificacao, cancellationToken);
+        var lancamento = await lancamentoService.EditarLancamento(UsuarioId, id, lancamentoEditar, notificacao, cancellationToken);
 
         return Responder(notificacao, 200, "Lançamento atualizado com sucesso.", MontarComSaldo(lancamento));
     }
@@ -52,7 +52,7 @@ public sealed class LancamentoController(ILancamentoService lancamentoService) :
     {
         var notificacao = new Notificacao();
 
-        await lancamentoService.ExcluirLancamento(id, notificacao, cancellationToken);
+        await lancamentoService.ExcluirLancamento(UsuarioId, id, notificacao, cancellationToken);
 
         return ResponderSemConteudo(notificacao);
     }
@@ -65,7 +65,7 @@ public sealed class LancamentoController(ILancamentoService lancamentoService) :
     {
         var notificacao = new Notificacao();
 
-        var paginacao = await lancamentoService.ListarLancamentos(lancamentoListar, notificacao, cancellationToken);
+        var paginacao = await lancamentoService.ListarLancamentos(UsuarioId, lancamentoListar, notificacao, cancellationToken);
 
         return Responder(notificacao, 200, "Lançamentos encontrados.", MontarPaginacao(paginacao));
     }
@@ -78,7 +78,7 @@ public sealed class LancamentoController(ILancamentoService lancamentoService) :
     {
         var notificacao = new Notificacao();
 
-        var lancamento = await lancamentoService.ObterLancamentoPorId(id, notificacao, cancellationToken);
+        var lancamento = await lancamentoService.ObterLancamentoPorId(UsuarioId, id, notificacao, cancellationToken);
 
         return Responder(notificacao, 200, "Lançamento encontrado.", MontarDetalhe(lancamento));
     }

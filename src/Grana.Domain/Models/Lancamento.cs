@@ -12,6 +12,7 @@ public sealed class Lancamento
     private Lancamento(Conta conta, Categoria categoria, decimal valor, DateOnly data, string descricao)
     {
         Id = Guid.NewGuid();
+        IdUsuario = conta.IdUsuario;
         IdConta = conta.Id;
         Conta = conta;
         IdCategoria = categoria.Id;
@@ -24,6 +25,7 @@ public sealed class Lancamento
     }
 
     public Guid Id { get; private set; }
+    public Guid IdUsuario { get; private set; }
     public Guid IdConta { get; private set; }
     public Conta Conta { get; private set; }
     public Guid IdCategoria { get; private set; }

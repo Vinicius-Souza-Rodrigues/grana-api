@@ -7,14 +7,14 @@ namespace Application.Services;
 
 public sealed class TransferenciaService(ITransferenciaRepository transferenciaRepository, IContaRepository contaRepository, IUnitOfWork unitOfWork) : ITransferenciaService
 {
-    public async Task<Transferencia> CriarTransferencia(TransferenciaCriarDto dto, Notificacao notificacao, CancellationToken cancellationToken)
+    public async Task<Transferencia> CriarTransferencia(Guid idUsuario, TransferenciaCriarDto dto, Notificacao notificacao, CancellationToken cancellationToken)
     {
-        var contaOrigem = await contaRepository.ObterContaPorId(dto.contaOrigemId, cancellationToken);
+        var contaOrigem = await contaRepository.ObterContaPorId(idUsuario, dto.contaOrigemId, cancellationToken);
 
         if (contaOrigem is null)
             notificacao.AdicionarNaoEncontrado("Conta de origem não encontrada.");
 
-        var contaDestino = await contaRepository.ObterContaPorId(dto.contaDestinoId, cancellationToken);
+        var contaDestino = await contaRepository.ObterContaPorId(idUsuario, dto.contaDestinoId, cancellationToken);
 
         if (contaDestino is null)
             notificacao.AdicionarNaoEncontrado("Conta de destino não encontrada.");
@@ -41,9 +41,9 @@ public sealed class TransferenciaService(ITransferenciaRepository transferenciaR
         return transferencia;
     }
 
-    public async Task<Transferencia> ObterTransferenciaPorId(Guid idTransferencia, Notificacao notificacao, CancellationToken cancellationToken)
+    public async Task<Transferencia> ObterTransferenciaPorId(Guid idUsuario, Guid idTransferencia, Notificacao notificacao, CancellationToken cancellationToken)
     {
-        var transferencia = await transferenciaRepository.ObterTransferenciaPorId(idTransferencia, cancellationToken);
+        var transferencia = await transferenciaRepository.ObterTransferenciaPorId(idUsuario, idTransferencia, cancellationToken);
 
         if (transferencia is null)
             notificacao.AdicionarNaoEncontrado("Transferência não encontrada.");
@@ -51,9 +51,9 @@ public sealed class TransferenciaService(ITransferenciaRepository transferenciaR
         return transferencia;
     }
 
-    public async Task ExcluirTransferencia(Guid idTransferencia, Notificacao notificacao, CancellationToken cancellationToken)
+    public async Task ExcluirTransferencia(Guid idUsuario, Guid idTransferencia, Notificacao notificacao, CancellationToken cancellationToken)
     {
-        var transferencia = await transferenciaRepository.ObterTransferenciaPorId(idTransferencia, cancellationToken);
+        var transferencia = await transferenciaRepository.ObterTransferenciaPorId(idUsuario, idTransferencia, cancellationToken);
 
         if (transferencia is null)
         {
@@ -70,13 +70,13 @@ public sealed class TransferenciaService(ITransferenciaRepository transferenciaR
         await unitOfWork.Salvar(notificacao, cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Transferencia>> ListarTransferencias(TransferenciaListarDto dto, Notificacao notificacao, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Transferencia>> ListarTransferencias(Guid idUsuario, TransferenciaListarDto dto, Notificacao notificacao, CancellationToken cancellationToken)
     {
         var filtro = FiltroTransferencia.CriarFiltro(dto.contaId, dto.dataInicio, dto.dataFim, notificacao);
 
         if (notificacao.TemNotificacoes)
             return null;
 
-        return await transferenciaRepository.ListarTransferencias(filtro, cancellationToken);
+        return await transferenciaRepository.ListarTransferencias(idUsuario, filtro, cancellationToken);
     }
 }

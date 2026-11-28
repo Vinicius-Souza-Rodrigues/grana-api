@@ -13,26 +13,27 @@ public sealed class CategoriaRepository(GranaDbContext contexto) : ICategoriaRep
         await contexto.Categorias.AddAsync(categoria, cancellationToken);
     }
 
-    public Task<Categoria> ObterCategoriaPorId(Guid idCategoria, CancellationToken cancellationToken)
+    public Task<Categoria> ObterCategoriaPorId(Guid idUsuario, Guid idCategoria, CancellationToken cancellationToken)
     {
-        return contexto.Categorias.FirstOrDefaultAsync(c => c.Id == idCategoria, cancellationToken);
+        return contexto.Categorias.FirstOrDefaultAsync(c => c.IdUsuario == idUsuario && c.Id == idCategoria, cancellationToken);
     }
 
-    public Task<bool> ExisteCategoriaComNome(string nome, TipoCategoriaEnum tipoCategoria, Guid idCategoriaIgnorada, CancellationToken cancellationToken)
+    public Task<bool> ExisteCategoriaComNome(Guid idUsuario, string nome, TipoCategoriaEnum tipoCategoria, Guid idCategoriaIgnorada, CancellationToken cancellationToken)
     {
         var nomeNormalizado = nome?.ToLower();
 
         return contexto.Categorias.AnyAsync(c =>
+            c.IdUsuario == idUsuario &&
             c.Id != idCategoriaIgnorada &&
             c.TipoCategoria == tipoCategoria &&
             c.Nome.ToLower() == nomeNormalizado,
             cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Categoria>> ListarCategorias(TipoCategoriaEnum? tipoCategoria, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Categoria>> ListarCategorias(Guid idUsuario, TipoCategoriaEnum? tipoCategoria, CancellationToken cancellationToken)
     {
         return await contexto.Categorias
-            .Where(c => tipoCategoria == null || c.TipoCategoria == tipoCategoria)
+            .Where(c => c.IdUsuario == idUsuario && (tipoCategoria == null || c.TipoCategoria == tipoCategoria))
             .OrderBy(c => c.Nome)
             .ToListAsync(cancellationToken);
     }

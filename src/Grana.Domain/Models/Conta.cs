@@ -9,9 +9,10 @@ public sealed class Conta
     {
     }
 
-    private Conta(string nome, TipoContaEnum tipoConta, decimal saldo)
+    private Conta(Guid idUsuario, string nome, TipoContaEnum tipoConta, decimal saldo)
     {
         Id = Guid.NewGuid();
+        IdUsuario = idUsuario;
         Nome = nome;
         TipoConta = tipoConta;
         Saldo = saldo;
@@ -21,6 +22,7 @@ public sealed class Conta
     }
 
     public Guid Id { get; private set; }
+    public Guid IdUsuario { get; private set; }
     public string Nome { get; private set; }
     public TipoContaEnum TipoConta { get; private set; }
     public decimal Saldo { get; private set; }
@@ -32,7 +34,7 @@ public sealed class Conta
     public const int TamanhoMinimoNome = 3;
     public const decimal SaldoMinimo = 0;
 
-    public static Conta CriacaoConta(string nome, TipoContaEnum tipoConta, decimal saldo, Notificacao notificacao)
+    public static Conta CriacaoConta(Guid idUsuario, string nome, TipoContaEnum tipoConta, decimal saldo, Notificacao notificacao)
     {
         nome = nome?.Trim();
 
@@ -54,7 +56,7 @@ public sealed class Conta
         if (notificacao.TemNotificacoes)
             return null;
 
-        return new Conta(nome, tipoConta, saldo);
+        return new Conta(idUsuario, nome, tipoConta, saldo);
     }
 
     public void RenomearNome(string nome, Notificacao notificacao)

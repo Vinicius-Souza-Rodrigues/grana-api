@@ -28,15 +28,15 @@ public sealed class ExtratoControllerTest
     private readonly LancamentoRepository _lancamentoRepositorio;
     private readonly TransferenciaRepository _transferenciaRepositorio;
     private readonly ExtratoController _controller;
-    private readonly Categoria _salario = Categoria.CriacaoCategoria("Salário", TipoCategoriaEnum.Receita, null, new Notificacao());
-    private readonly Categoria _mercado = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
+    private readonly Categoria _salario = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Salário", TipoCategoriaEnum.Receita, null, new Notificacao());
+    private readonly Categoria _mercado = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
 
     public ExtratoControllerTest()
     {
         _contaRepositorio = new ContaRepository(_contexto);
         _lancamentoRepositorio = new LancamentoRepository(_contexto);
         _transferenciaRepositorio = new TransferenciaRepository(_contexto);
-        _controller = new ExtratoController(new ExtratoService(_contaRepositorio, _lancamentoRepositorio, _transferenciaRepositorio));
+        _controller = UsuarioDeTeste.Logar(new ExtratoController(new ExtratoService(_contaRepositorio, _lancamentoRepositorio, _transferenciaRepositorio)));
     }
 
     private static JsonElement LerJson(ObjectResult resultado)
@@ -144,7 +144,7 @@ public sealed class ExtratoControllerTest
 
     private async Task<Conta> CriarConta(string nome, decimal saldo)
     {
-        var conta = Conta.CriacaoConta(nome, TipoContaEnum.Corrente, saldo, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, nome, TipoContaEnum.Corrente, saldo, new Notificacao());
         await _contaRepositorio.AdicionarConta(conta, CancellationToken.None);
         await _contexto.SaveChangesAsync();
 

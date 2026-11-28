@@ -2,6 +2,8 @@ using Domain.Enums;
 using Domain.Models;
 using Grana.Domain.Notificacoes;
 
+using Tests.Shared;
+
 namespace Tests.Domain;
 
 public sealed class ContaTest
@@ -11,7 +13,7 @@ public sealed class ContaTest
     [Fact]
     public void CriarNomeInvalido()
     {
-        var conta = Conta.CriacaoConta("ab", (TipoContaEnum)99, -10, _notificacao);
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "ab", (TipoContaEnum)99, -10, _notificacao);
 
         Assert.Null(conta);
         Assert.Equal(3, _notificacao.Notificacoes.Count);
@@ -20,7 +22,7 @@ public sealed class ContaTest
     [Fact]
     public void DebitarSaldoInvalido()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
 
         conta.Debitar(100.01m, _notificacao);
 
@@ -31,7 +33,7 @@ public sealed class ContaTest
     [Fact]
     public void DebitarSaldoValido()
     {
-         var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
+         var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
 
          conta.Debitar(100, _notificacao);
 
@@ -41,7 +43,7 @@ public sealed class ContaTest
     [Fact]
     public void DesativarContaInvalida()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 0.01m, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 0.01m, new Notificacao());
 
         conta.Desativar(_notificacao);
 
@@ -52,7 +54,7 @@ public sealed class ContaTest
     [Fact]
     public void CreditarContaInvalida()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 0, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 0, new Notificacao());
 
         conta.Desativar(new Notificacao());
 
@@ -65,7 +67,7 @@ public sealed class ContaTest
     [Fact]
     public void CriarContaComEspacos()
     {
-        var conta = Conta.CriacaoConta(" Nubank ", TipoContaEnum.Corrente, 0, _notificacao);
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, " Nubank ", TipoContaEnum.Corrente, 0, _notificacao);
 
         Assert.NotNull(conta);
         Assert.Equal("Nubank", conta.Nome);
@@ -74,7 +76,7 @@ public sealed class ContaTest
     [Fact]
     public void CriarContaComDecimais()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 10.123m, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 10.123m, new Notificacao());
 
         Assert.Null(conta);
     }
@@ -82,7 +84,7 @@ public sealed class ContaTest
     [Fact]
     public void CreditoComDecimais()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
 
         conta.Creditar(99.001m, _notificacao);
 
@@ -93,7 +95,7 @@ public sealed class ContaTest
     [Fact]
     public void DebitoComDecimais()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
 
         conta.Debitar(99.001m, _notificacao);
 
@@ -104,7 +106,7 @@ public sealed class ContaTest
     [Fact]
     public void CreditarComValorZero()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
 
         conta.Creditar(0m, _notificacao);
 
@@ -115,7 +117,7 @@ public sealed class ContaTest
     [Fact]
     public void DebitarComValorZero()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
 
         conta.Debitar(0m, _notificacao);
 
@@ -126,7 +128,7 @@ public sealed class ContaTest
     [Fact]
     public void DesativarContaDesativada()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 0m, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 0m, new Notificacao());
 
         conta.Desativar(new Notificacao());
 
@@ -138,7 +140,7 @@ public sealed class ContaTest
     [Fact]
     public void ReativarContaAtiva()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 0m, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 0m, new Notificacao());
 
         conta.Reativar(_notificacao);
 
@@ -149,7 +151,7 @@ public sealed class ContaTest
     [Fact]
     public void RenomearContaInativa()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 0m, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 0m, new Notificacao());
         conta.Desativar(new Notificacao());
 
         conta.RenomearNome("Novo nome", _notificacao);
@@ -161,8 +163,8 @@ public sealed class ContaTest
     [Fact]
     public void AplicarLancamentoDeReceita()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
-        var receita = Categoria.CriacaoCategoria("Salário", TipoCategoriaEnum.Receita, null, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
+        var receita = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Salário", TipoCategoriaEnum.Receita, null, new Notificacao());
         var lancamento = Lancamento.CriacaoLancamento(conta, receita, 50m, DateOnly.FromDateTime(DateTime.UtcNow), null, new Notificacao());
 
         conta.AplicarLancamento(lancamento, _notificacao);
@@ -174,8 +176,8 @@ public sealed class ContaTest
     [Fact]
     public void AplicarLancamentoDeDespesa()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
-        var despesa = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
+        var despesa = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
         var lancamento = Lancamento.CriacaoLancamento(conta, despesa, 30m, DateOnly.FromDateTime(DateTime.UtcNow), null, new Notificacao());
 
         conta.AplicarLancamento(lancamento, _notificacao);
@@ -187,8 +189,8 @@ public sealed class ContaTest
     [Fact]
     public void AplicarLancamentoDeDespesaMaiorQueOSaldo()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
-        var despesa = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
+        var despesa = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
         var lancamento = Lancamento.CriacaoLancamento(conta, despesa, 100.01m, DateOnly.FromDateTime(DateTime.UtcNow), null, new Notificacao());
 
         conta.AplicarLancamento(lancamento, _notificacao);
@@ -200,7 +202,7 @@ public sealed class ContaTest
     [Fact]
     public void ValidarContaAtivaComContaInativa()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 0m, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 0m, new Notificacao());
         conta.Desativar(new Notificacao());
 
         conta.ValidarContaAtiva(_notificacao);
@@ -211,7 +213,7 @@ public sealed class ContaTest
     [Fact]
     public void SubstituirValorDeDespesa()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 200m, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 200m, new Notificacao());
 
         conta.SubstituirValorDeLancamento(TipoCategoriaEnum.Despesa, 50m, 80m, _notificacao);
 
@@ -222,7 +224,7 @@ public sealed class ContaTest
     [Fact]
     public void SubstituirValorDeReceita()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 600m, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 600m, new Notificacao());
 
         conta.SubstituirValorDeLancamento(TipoCategoriaEnum.Receita, 500m, 300m, _notificacao);
 
@@ -233,7 +235,7 @@ public sealed class ContaTest
     [Fact]
     public void SubstituirValorDeixandoSaldoNegativo()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 10m, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 10m, new Notificacao());
 
         conta.SubstituirValorDeLancamento(TipoCategoriaEnum.Despesa, 50m, 100m, _notificacao);
 
@@ -244,7 +246,7 @@ public sealed class ContaTest
     [Fact]
     public void SubstituirValorEmContaInativa()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 0m, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 0m, new Notificacao());
         conta.Desativar(new Notificacao());
 
         conta.SubstituirValorDeLancamento(TipoCategoriaEnum.Receita, 50m, 80m, _notificacao);
@@ -256,8 +258,8 @@ public sealed class ContaTest
     [Fact]
     public void EstornarDespesa()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
-        var despesa = Categoria.CriacaoCategoria("Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
+        var despesa = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
         var lancamento = Lancamento.CriacaoLancamento(conta, despesa, 30m, DateOnly.FromDateTime(DateTime.UtcNow), null, new Notificacao());
 
         conta.EstornarLancamento(lancamento, _notificacao);
@@ -269,8 +271,8 @@ public sealed class ContaTest
     [Fact]
     public void EstornarReceitaDeixandoSaldoNegativo()
     {
-        var conta = Conta.CriacaoConta("Nubank", TipoContaEnum.Corrente, 20m, new Notificacao());
-        var receita = Categoria.CriacaoCategoria("Salário", TipoCategoriaEnum.Receita, null, new Notificacao());
+        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, "Nubank", TipoContaEnum.Corrente, 20m, new Notificacao());
+        var receita = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Salário", TipoCategoriaEnum.Receita, null, new Notificacao());
         var lancamento = Lancamento.CriacaoLancamento(conta, receita, 500m, DateOnly.FromDateTime(DateTime.UtcNow), null, new Notificacao());
 
         conta.EstornarLancamento(lancamento, _notificacao);

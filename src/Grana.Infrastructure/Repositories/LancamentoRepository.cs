@@ -18,9 +18,9 @@ public sealed class LancamentoRepository(GranaDbContext contexto) : ILancamentoR
         await contexto.Lancamentos.AddAsync(lancamento, cancellationToken);
     }
 
-    public Task<Lancamento> ObterLancamentoPorId(Guid idLancamento, CancellationToken cancellationToken)
+    public Task<Lancamento> ObterLancamentoPorId(Guid idUsuario, Guid idLancamento, CancellationToken cancellationToken)
     {
-        return LancamentosCompletos.FirstOrDefaultAsync(l => l.Id == idLancamento, cancellationToken);
+        return LancamentosCompletos.FirstOrDefaultAsync(l => l.IdUsuario == idUsuario && l.Id == idLancamento, cancellationToken);
     }
 
     public Task RemoverLancamento(Lancamento lancamento, CancellationToken cancellationToken)
@@ -30,12 +30,13 @@ public sealed class LancamentoRepository(GranaDbContext contexto) : ILancamentoR
         return Task.CompletedTask;
     }
 
-    public async Task ListarLancamentos(FiltroLancamento filtro, PaginacaoPrincipal<Lancamento> paginacao, CancellationToken cancellationToken)
+    public async Task ListarLancamentos(Guid idUsuario, FiltroLancamento filtro, PaginacaoPrincipal<Lancamento> paginacao, CancellationToken cancellationToken)
     {
         var busca = filtro.Busca?.ToLower();
 
         var filtrados = LancamentosCompletos
             .Where(l =>
+                l.IdUsuario == idUsuario &&
                 (filtro.IdConta == null || l.IdConta == filtro.IdConta) &&
                 (filtro.IdCategoria == null || l.IdCategoria == filtro.IdCategoria) &&
                 (filtro.TipoLancamento == null || l.TipoLancamento == filtro.TipoLancamento) &&
@@ -55,35 +56,36 @@ public sealed class LancamentoRepository(GranaDbContext contexto) : ILancamentoR
         paginacao.PreencherPaginacao(itens, totalItens);
     }
 
-    public Task<bool> ExisteLancamentoComCategoria(Guid idCategoria, CancellationToken cancellationToken)
+    public Task<bool> ExisteLancamentoComCategoria(Guid idUsuario, Guid idCategoria, CancellationToken cancellationToken)
     {
-        return contexto.Lancamentos.AnyAsync(l => l.IdCategoria == idCategoria, cancellationToken);
+        return contexto.Lancamentos.AnyAsync(l => l.IdUsuario == idUsuario && l.IdCategoria == idCategoria, cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Lancamento>> ListarLancamentosDoMes(int ano, int mes, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Lancamento>> ListarLancamentosDoMes(Guid idUsuario, int ano, int mes, CancellationToken cancellationToken)
     {
         var inicio = new DateOnly(ano, mes, 1);
         var fim = inicio.AddMonths(1);
 
         return await LancamentosCompletos
-            .Where(l => l.Data >= inicio && l.Data < fim)
+            .Where(l => l.IdUsuario == idUsuario && l.Data >= inicio && l.Data < fim)
             .ToListAsync(cancellationToken);
     }
 
-    public async Task<IReadOnlyList<Lancamento>> ListarLancamentosDaContaAte(Guid idConta, DateOnly dataFim, CancellationToken cancellationToken)
+    public async Task<IReadOnlyList<Lancamento>> ListarLancamentosDaContaAte(Guid idUsuario, Guid idConta, DateOnly dataFim, CancellationToken cancellationToken)
     {
         return await contexto.Lancamentos
-            .Where(l => l.IdConta == idConta && l.Data <= dataFim)
+            .Where(l => l.IdUsuario == idUsuario && l.IdConta == idConta && l.Data <= dataFim)
             .ToListAsync(cancellationToken);
     }
 
-    public Task<decimal> SomarDespesasDaCategoriaNoMes(Guid idCategoria, int ano, int mes, CancellationToken cancellationToken)
+    public Task<decimal> SomarDespesasDaCategoriaNoMes(Guid idUsuario, Guid idCategoria, int ano, int mes, CancellationToken cancellationToken)
     {
         var inicio = new DateOnly(ano, mes, 1);
         var fim = inicio.AddMonths(1);
 
         return contexto.Lancamentos
             .Where(l =>
+                l.IdUsuario == idUsuario &&
                 l.IdCategoria == idCategoria &&
                 l.TipoLancamento == TipoCategoriaEnum.Despesa &&
                 l.Data >= inicio &&
