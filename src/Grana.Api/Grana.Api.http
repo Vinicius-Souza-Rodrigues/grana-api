@@ -8,6 +8,7 @@
 @categoriaSemUsoId = {{criarCategoriaSemUso.response.body.$.dados.id}}
 @lancamentoId = {{criarLancamento.response.body.$.dados.lancamento.id}}
 @transferenciaId = {{criarTransferencia.response.body.$.dados.transferencia.id}}
+@recorrenciaId = {{criarRecorrencia.response.body.$.dados.id}}
 @token = {{login.response.body.$.dados.token}}
 
 ### Health check
@@ -298,6 +299,32 @@ Authorization: Bearer {{token}}
 ### Extrato: período informado
 
 GET {{Grana.Api_HostAddress}}/api/contas/{{contaId}}/extrato?dataInicio=2026-11-01&dataFim=2026-11-30
+Authorization: Bearer {{token}}
+
+### Recorrências: criar (gera o lançamento todo dia 5; dia 31 vira o último dia em meses mais curtos)
+
+# @name criarRecorrencia
+POST {{Grana.Api_HostAddress}}/api/recorrencias
+Content-Type: application/json
+Authorization: Bearer {{token}}
+
+{
+  "contaId": "{{contaId}}",
+  "categoriaId": "{{categoriaDespesaId}}",
+  "valor": 100.00,
+  "diaDoMes": 5,
+  "dataInicio": "2026-12-01",
+  "descricao": "Assinatura da academia"
+}
+
+### Recorrências: listar
+
+GET {{Grana.Api_HostAddress}}/api/recorrencias
+Authorization: Bearer {{token}}
+
+### Recorrências: cancelar (os lançamentos já gerados continuam)
+
+DELETE {{Grana.Api_HostAddress}}/api/recorrencias/{{recorrenciaId}}
 Authorization: Bearer {{token}}
 
 ### Transferências: excluir (desfaz os saldos)

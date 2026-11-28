@@ -35,8 +35,21 @@ public sealed class Lancamento
     public DateOnly Data { get; private set; }
     public string Descricao { get; private set; }
     public DateTime CriadoEm { get; private set; }
+    public Guid? IdRecorrencia { get; private set; }
 
     public const int TamanhoMaximoDescricao = 100;
+
+    public static Lancamento CriacaoLancamentoRecorrente(Recorrencia recorrencia, DateOnly data, Notificacao notificacao)
+    {
+        var lancamento = CriacaoLancamento(recorrencia.Conta, recorrencia.Categoria, recorrencia.Valor, data, recorrencia.Descricao, notificacao);
+
+        if (lancamento is null)
+            return null;
+
+        lancamento.IdRecorrencia = recorrencia.Id;
+
+        return lancamento;
+    }
 
     public static Lancamento CriacaoLancamento(Conta conta, Categoria categoria, decimal valor, DateOnly data, string descricao, Notificacao notificacao)
     {

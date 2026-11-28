@@ -158,7 +158,7 @@ public sealed class CategoriaTest
     {
         var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
 
-        categoria.ValidarExclusao(false, _notificacao);
+        categoria.ValidarExclusao(false, false, _notificacao);
 
         Assert.False(_notificacao.TemNotificacoes);
     }
@@ -168,9 +168,19 @@ public sealed class CategoriaTest
     {
         var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Mercado", TipoCategoriaEnum.Despesa, null, new Notificacao());
 
-        categoria.ValidarExclusao(true, _notificacao);
+        categoria.ValidarExclusao(true, false, _notificacao);
 
         Assert.Contains("Não é possível excluir uma categoria com lançamentos.", _notificacao.Notificacoes);
+    }
+
+    [Fact]
+    public void ValidarExclusaoComRecorrencias()
+    {
+        var categoria = Categoria.CriacaoCategoria(UsuarioDeTeste.Id, "Aluguel", TipoCategoriaEnum.Despesa, null, new Notificacao());
+
+        categoria.ValidarExclusao(false, true, _notificacao);
+
+        Assert.Equal("Não é possível excluir uma categoria usada em recorrências.", Assert.Single(_notificacao.Notificacoes));
     }
 
     [Fact]

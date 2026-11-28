@@ -82,10 +82,13 @@ public sealed class Categoria
         OrcamentoMensal = orcamentoMensal;
     }
 
-    public void ValidarExclusao(bool possuiLancamentos, Notificacao notificacao)
+    public void ValidarExclusao(bool possuiLancamentos, bool possuiRecorrencias, Notificacao notificacao)
     {
         if (possuiLancamentos)
             notificacao.Adicionar("Não é possível excluir uma categoria com lançamentos.");
+
+        if (possuiRecorrencias)
+            notificacao.Adicionar("Não é possível excluir uma categoria usada em recorrências.");
     }
 
     public void VerificarOrcamento(decimal totalDespesasNoMes, Notificacao notificacao)

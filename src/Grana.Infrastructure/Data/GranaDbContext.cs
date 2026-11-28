@@ -11,6 +11,7 @@ public sealed class GranaDbContext(DbContextOptions<GranaDbContext> options) : D
     public DbSet<Lancamento> Lancamentos => Set<Lancamento>();
     public DbSet<Transferencia> Transferencias => Set<Transferencia>();
     public DbSet<Usuario> Usuarios => Set<Usuario>();
+    public DbSet<Recorrencia> Recorrencias => Set<Recorrencia>();
 
     public override int SaveChanges(bool acceptAllChangesOnSuccess)
     {
