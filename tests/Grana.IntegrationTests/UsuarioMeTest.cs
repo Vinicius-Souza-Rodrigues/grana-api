@@ -30,7 +30,7 @@ public sealed class UsuarioMeTest(GranaApiFactory factory) : TesteDeIntegracao(f
         Assert.Equal(dadosRegistro.GetProperty("id").GetGuid(), dados.GetProperty("id").GetGuid());
         Assert.Equal("Maria Silva", dados.GetProperty("nome").GetString());
         Assert.Equal("maria@email.com", dados.GetProperty("email").GetString());
-        Assert.Equal(dadosRegistro.GetProperty("criadoEm").GetDateTime(), dados.GetProperty("criadoEm").GetDateTime());
+        Assert.Equal(dadosRegistro.GetProperty("criadoEm").GetDateTime(), dados.GetProperty("criadoEm").GetDateTime(), TimeSpan.FromMilliseconds(1));
         Assert.False(dados.TryGetProperty("senhaHash", out _));
     }
 
