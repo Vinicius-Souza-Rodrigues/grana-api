@@ -298,6 +298,14 @@ public static class ExemplosOpenApi
                 [401] = Erro(401, "E-mail ou senha inválidos.")
             }),
 
+        [nameof(UsuarioController.ObterUsuarioLogado)] = new(
+            null,
+            new Dictionary<int, object>
+            {
+                [200] = Sucesso(200, "Usuário encontrado.", new { id = IdUsuario, nome = "Maria Silva", email = "maria@email.com", criadoEm = CriadoEm }),
+                [404] = Erro(404, "Usuário não encontrado.")
+            }),
+
         [nameof(ResumoController.ObterResumoMensal)] = new(
             null,
             new Dictionary<int, object>

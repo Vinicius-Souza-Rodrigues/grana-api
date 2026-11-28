@@ -1,12 +1,24 @@
+using System.Security.Claims;
 using Domain.Enums;
 using Grana.Domain.Notificacoes;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace Grana.Api.Controllers;
 
 [ApiController]
 public abstract class ApiController : ControllerBase
 {
+    protected Guid UsuarioId
+    {
+        get
+        {
+            Guid.TryParse(User?.FindFirstValue(JwtRegisteredClaimNames.Sub), out var idUsuario);
+
+            return idUsuario;
+        }
+    }
+
     protected IActionResult Responder(Notificacao notificacao, int codigoSucesso, string mensagem, object dados = null)
     {
         if (notificacao.TemNotificacoes)

@@ -9,4 +9,6 @@ public interface IUsuarioRepository
     Task<bool> ExisteUsuarioComEmail(string email, CancellationToken cancellationToken);
 
     Task<Usuario> ObterUsuarioPorEmail(string email, CancellationToken cancellationToken);
+
+    Task<Usuario> ObterUsuarioPorId(Guid idUsuario, CancellationToken cancellationToken);
 }

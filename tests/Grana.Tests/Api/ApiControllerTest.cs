@@ -1,8 +1,11 @@
+using System.Security.Claims;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Grana.Api.Controllers;
 using Grana.Domain.Notificacoes;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.IdentityModel.JsonWebTokens;
 
 namespace Tests.Api;
 
@@ -12,6 +15,16 @@ public sealed class ApiControllerTest
     {
         public IActionResult ChamarResponder(Notificacao notificacao, int codigo, string mensagem, object dados = null)
             => Responder(notificacao, codigo, mensagem, dados);
+
+        public Guid LerUsuarioId() => UsuarioId;
+    }
+
+    private void DefinirUsuario(params Claim[] claims)
+    {
+        _controller.ControllerContext = new ControllerContext
+        {
+            HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(new ClaimsIdentity(claims, "Bearer")) }
+        };
     }
 
     private static readonly JsonSerializerOptions _opcoesJson = new()
@@ -85,5 +98,28 @@ public sealed class ApiControllerTest
         var resultado = Assert.IsType<ObjectResult>(_controller.ChamarResponder(_notificacao, 200, "Ok"));
 
         Assert.False(LerJson(resultado).TryGetProperty("avisos", out _));
+    }
+
+    [Fact]
+    public void UsuarioIdVemDaClaimSub()
+    {
+        var idUsuario = Guid.NewGuid();
+        DefinirUsuario(new Claim(JwtRegisteredClaimNames.Sub, idUsuario.ToString()), new Claim(JwtRegisteredClaimNames.Email, "maria@email.com"));
+
+        Assert.Equal(idUsuario, _controller.LerUsuarioId());
+    }
+
+    [Fact]
+    public void UsuarioIdVazioSemClaimSub()
+    {
+        DefinirUsuario(new Claim(JwtRegisteredClaimNames.Email, "maria@email.com"));
+
+        Assert.Equal(Guid.Empty, _controller.LerUsuarioId());
+    }
+
+    [Fact]
+    public void UsuarioIdVazioSemUsuarioNaRequisicao()
+    {
+        Assert.Equal(Guid.Empty, _controller.LerUsuarioId());
     }
 }

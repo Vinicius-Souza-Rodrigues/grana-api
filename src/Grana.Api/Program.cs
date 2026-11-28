@@ -35,6 +35,7 @@ builder.Services.AddScoped<IResumoService, ResumoService>();
 builder.Services.AddScoped<IExtratoService, ExtratoService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddSingleton<IHashSenha, HashSenha>();
 builder.Services.AddSingleton<IGeradorToken, GeradorToken>();
 builder.Services.AddSingleton(TimeProvider.System);

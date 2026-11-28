@@ -36,6 +36,11 @@ Content-Type: application/json
   "senha": "senhaForte123"
 }
 
+### Usuários: dados do usuário logado
+
+GET {{Grana.Api_HostAddress}}/api/usuarios/me
+Authorization: Bearer {{token}}
+
 ### Contas: criar conta de origem
 
 # @name criarConta
