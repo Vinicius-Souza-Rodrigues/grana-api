@@ -15,7 +15,7 @@ public sealed class DocumentacaoOpenApiTest(GranaApiFactory factory) : TesteDeIn
     {
         var operacoes = ListarOperacoes(await ObterDocumento()).ToList();
 
-        Assert.Equal(25, operacoes.Count);
+        Assert.Equal(26, operacoes.Count);
 
         foreach (var (rota, operacao) in operacoes)
         {
@@ -45,6 +45,7 @@ public sealed class DocumentacaoOpenApiTest(GranaApiFactory factory) : TesteDeIn
         Assert.Equal(["200", "400", "401", "404"], Codigos(caminhos, "/api/contas/{id}/extrato", "get"));
         Assert.Equal(["201", "400", "409"], Codigos(caminhos, "/api/auth/registrar", "post"));
         Assert.Equal(["200", "401"], Codigos(caminhos, "/api/auth/login", "post"));
+        Assert.Equal(["200", "401", "404"], Codigos(caminhos, "/api/usuarios/me", "get"));
     }
 
     [Fact]

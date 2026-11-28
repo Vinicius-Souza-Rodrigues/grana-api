@@ -25,4 +25,9 @@ public sealed class UsuarioRepository(GranaDbContext contexto) : IUsuarioReposit
 
         return contexto.Usuarios.FirstOrDefaultAsync(u => u.Email == emailNormalizado, cancellationToken);
     }
+
+    public Task<Usuario> ObterUsuarioPorId(Guid idUsuario, CancellationToken cancellationToken)
+    {
+        return contexto.Usuarios.FirstOrDefaultAsync(u => u.Id == idUsuario, cancellationToken);
+    }
 }
