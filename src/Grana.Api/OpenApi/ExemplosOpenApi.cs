@@ -298,7 +298,8 @@ public static class ExemplosOpenApi
             {
                 [201] = Sucesso(201, "Usuário registrado com sucesso.", new { id = IdUsuario, nome = "Maria Silva", email = "maria@email.com", criadoEm = CriadoEm }),
                 [400] = Erro(400, "O nome passado é inválido, não pode ser nulo.", "A senha deve ter no mínimo 8 caracteres, com pelo menos uma letra e um número."),
-                [409] = Erro(409, "Já existe um usuário com esse e-mail.")
+                [409] = Erro(409, "Já existe um usuário com esse e-mail."),
+                [429] = Erro(429, "Muitas tentativas. Tente novamente em 42 segundos.")
             }),
 
         [nameof(AuthController.Login)] = new(
@@ -310,7 +311,8 @@ public static class ExemplosOpenApi
                     token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4YzNmMWE2ZC05YjJlLTRkN2EtYjFjNS00ZThhMmY2ZDljM2IifQ.assinatura",
                     expiraEm = "2026-11-20T16:32:10Z"
                 }),
-                [401] = Erro(401, "E-mail ou senha inválidos.")
+                [401] = Erro(401, "E-mail ou senha inválidos."),
+                [429] = Erro(429, "Muitas tentativas. Tente novamente em 42 segundos.")
             }),
 
         [nameof(UsuarioController.ObterUsuarioLogado)] = new(

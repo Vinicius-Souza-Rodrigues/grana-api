@@ -2,6 +2,7 @@ using System.Text.Json.Serialization;
 using Application.Interfaces;
 using Application.Services;
 using Grana.Api.Autenticacao;
+using Grana.Api.LimiteRequisicoes;
 using Grana.Api.Middlewares;
 using Grana.Api.OpenApi;
 using Grana.Api.Recorrencias;
@@ -47,6 +48,7 @@ builder.Services.AddSingleton<IHashSenha, HashSenha>();
 builder.Services.AddSingleton<IGeradorToken, GeradorToken>();
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AdicionarAutenticacaoJwt(builder.Configuration);
+builder.Services.AdicionarLimiteRequisicoes(builder.Configuration);
 builder.Services.AddHealthChecks()
     .AddDbContextCheck<GranaDbContext>();
 builder.Services.AddOpenApi(o =>
@@ -70,6 +72,8 @@ if (app.Environment.IsDevelopment() && app.Configuration.GetValue<bool>("SeedDem
 }
 
 app.UseHttpsRedirection();
+
+app.UsarLimiteRequisicoes();
 
 app.UseAuthentication();
 app.UseAuthorization();

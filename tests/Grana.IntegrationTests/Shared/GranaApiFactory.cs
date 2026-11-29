@@ -52,5 +52,7 @@ public sealed class GranaApiFactory : WebApplicationFactory<Program>, IAsyncLife
         builder.UseSetting("ConnectionStrings:Grana", _postgres.GetConnectionString());
         builder.UseSetting("Jwt:Chave", ChaveJwt);
         builder.UseSetting("Recorrencias:Habilitado", "false");
+        builder.UseSetting("LimiteRequisicoes:Login:Limite", "1000");
+        builder.UseSetting("LimiteRequisicoes:Registro:Limite", "1000");
     }
 }

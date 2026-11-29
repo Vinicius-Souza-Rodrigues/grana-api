@@ -37,6 +37,16 @@ Content-Type: application/json
   "senha": "senhaForte123"
 }
 
+### Autenticação: senha errada (rode 6 vezes no mesmo minuto: a 6ª retorna 429 com Retry-After)
+
+POST {{Grana.Api_HostAddress}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "maria@email.com",
+  "senha": "senhaErrada123"
+}
+
 ### Usuários: dados do usuário logado
 
 GET {{Grana.Api_HostAddress}}/api/usuarios/me
