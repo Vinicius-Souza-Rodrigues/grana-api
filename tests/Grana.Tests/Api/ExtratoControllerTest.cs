@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using Api.Controllers;
@@ -137,6 +138,63 @@ public sealed class ExtratoControllerTest
     public async Task ObterExtratoDeContaInexistente()
     {
         var resultado = await ObterExtrato(Guid.NewGuid(), null, null);
+
+        Assert.Equal(404, resultado.StatusCode);
+        Assert.Equal("Conta não encontrada.", LerJson(resultado).GetProperty("erros")[0].GetString());
+    }
+
+    [Fact]
+    public async Task ExportarCsvRetornaOArquivoComAsMesmasMovimentacoesDoExtrato()
+    {
+        var conta = await CriarConta("Nubank", 1000m);
+        var inter = await CriarConta("Inter", 0m);
+        await AdicionarLancamento(conta, _salario, 5000m, new DateOnly(2026, 3, 5));
+        await AdicionarTransferencia(conta, inter, 1000m, new DateOnly(2026, 3, 20));
+
+        var resultado = Assert.IsType<FileContentResult>(await _controller.ExportarExtratoCsv(conta.Id, new ExtratoContaDto(new DateOnly(2026, 3, 1), new DateOnly(2026, 3, 31)), CancellationToken.None));
+        var linhas = Encoding.UTF8.GetString(resultado.FileContents.AsSpan(3)).Split("\r\n");
+
+        Assert.Equal("text/csv", resultado.ContentType);
+        Assert.Equal("extrato-2026-03-01-a-2026-03-31.csv", resultado.FileDownloadName);
+        Assert.Equal(
+        [
+            "Data;Tipo;Descrição;Valor;Saldo após",
+            "05/03/2026;Receita;;5000,00;6000,00",
+            "20/03/2026;Transferência enviada;;-1000,00;5000,00",
+            ""
+        ], linhas);
+    }
+
+    [Fact]
+    public async Task ExportarCsvSemDatasUsaOMesAtual()
+    {
+        var conta = await CriarConta("Nubank", 100m);
+        var inicio = new DateOnly(Hoje.Year, Hoje.Month, 1);
+
+        var resultado = Assert.IsType<FileContentResult>(await _controller.ExportarExtratoCsv(conta.Id, new ExtratoContaDto(null, null), CancellationToken.None));
+
+        Assert.Equal($"extrato-{inicio:yyyy-MM-dd}-a-{inicio.AddMonths(1).AddDays(-1):yyyy-MM-dd}.csv", resultado.FileDownloadName);
+    }
+
+    [Fact]
+    public async Task ExportarCsvComPeriodoInvalidoRetorna400EmJson()
+    {
+        var conta = await CriarConta("Nubank", 100m);
+
+        var resultado = Assert.IsType<ObjectResult>(await _controller.ExportarExtratoCsv(conta.Id, new ExtratoContaDto(new DateOnly(2026, 3, 31), new DateOnly(2026, 3, 1)), CancellationToken.None));
+
+        Assert.Equal(400, resultado.StatusCode);
+        Assert.Equal("A data de início não pode ser maior que a data de fim.", LerJson(resultado).GetProperty("erros")[0].GetString());
+    }
+
+    [Fact]
+    public async Task ExportarCsvDeContaDeOutroUsuarioRetorna404EmJson()
+    {
+        var contaDeOutro = Conta.CriacaoConta(Guid.NewGuid(), "Nubank", TipoContaEnum.Corrente, 100m, new Notificacao());
+        await _contaRepositorio.AdicionarConta(contaDeOutro, CancellationToken.None);
+        await _contexto.SaveChangesAsync();
+
+        var resultado = Assert.IsType<ObjectResult>(await _controller.ExportarExtratoCsv(contaDeOutro.Id, new ExtratoContaDto(null, null), CancellationToken.None));
 
         Assert.Equal(404, resultado.StatusCode);
         Assert.Equal("Conta não encontrada.", LerJson(resultado).GetProperty("erros")[0].GetString());

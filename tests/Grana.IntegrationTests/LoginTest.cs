@@ -127,6 +127,7 @@ public sealed class LoginTest(GranaApiFactory factory) : TesteDeIntegracao(facto
     [InlineData("api/orcamentos")]
     [InlineData("api/resumo")]
     [InlineData("api/contas/3f2b8c1e-6a4d-4e1b-9c7a-2d5e8f1a4b6c/extrato")]
+    [InlineData("api/contas/3f2b8c1e-6a4d-4e1b-9c7a-2d5e8f1a4b6c/extrato.csv")]
     public async Task RecursosExigemToken(string rota)
     {
         using var cliente = Factory.CreateClient();

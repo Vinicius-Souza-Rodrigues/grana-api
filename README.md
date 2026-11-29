@@ -25,6 +25,7 @@ O objetivo do projeto é praticar regras de negócio bem feitas. Quem decide se 
 - **Transferências:** dinheiro de uma conta para outra.
 - **Lançamentos recorrentes:** um lançamento que se repete todo mês, como o aluguel no dia 5. Um `BackgroundService` gera os lançamentos vencidos, inclusive os meses atrasados de quando a API estava desligada, e nunca gera o mesmo mês duas vezes. Dia 31 vira o último dia em meses mais curtos.
 - **Orçamento, resumo mensal e extrato:** quanto foi gasto, o saldo do mês e as movimentações de cada conta.
+- **Extrato em CSV:** o extrato de uma conta exportado em CSV, com os mesmos filtros de período, pronto para abrir no Excel em português.
 - **Health check:** `GET /health` responde 200 `Healthy` com o banco no ar e 503 `Unhealthy` quando não consegue conectar.
 
 Alguns exemplos de regras:
@@ -197,6 +198,7 @@ dotnet test tests/Grana.Tests
 - [x] Docker, documentação com Scalar e CI com GitHub Actions
 - [x] Autenticação com JWT
 - [x] Lançamentos recorrentes com `BackgroundService`
+- [x] Exportação do extrato em CSV
 
 ---
 
