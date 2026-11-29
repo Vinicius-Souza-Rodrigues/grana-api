@@ -386,6 +386,18 @@ public static class ExemplosOpenApi
                 }),
                 [400] = Erro(400, "O período do extrato não pode ter mais que 366 dias."),
                 [404] = Erro(404, "Conta não encontrada.")
+            }),
+
+        [nameof(ExtratoController.ExportarExtratoCsv)] = new(
+            null,
+            new Dictionary<int, object>
+            {
+                [200] = "Data;Tipo;Descrição;Valor;Saldo após\r\n"
+                    + "05/11/2026;Receita;Salário;5000,00;6000,00\r\n"
+                    + "20/11/2026;Despesa;Feira do mês;-250,00;5750,00\r\n"
+                    + "20/11/2026;Transferência enviada;Reserva de emergência;-300,00;5450,00\r\n",
+                [400] = Erro(400, "O período do extrato não pode ter mais que 366 dias."),
+                [404] = Erro(404, "Conta não encontrada.")
             })
     };
 

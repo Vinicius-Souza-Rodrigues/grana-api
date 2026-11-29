@@ -15,7 +15,7 @@ public sealed class DocumentacaoOpenApiTest(GranaApiFactory factory) : TesteDeIn
     {
         var operacoes = ListarOperacoes(await ObterDocumento()).ToList();
 
-        Assert.Equal(29, operacoes.Count);
+        Assert.Equal(30, operacoes.Count);
 
         foreach (var (rota, operacao) in operacoes)
         {
@@ -43,11 +43,22 @@ public sealed class DocumentacaoOpenApiTest(GranaApiFactory factory) : TesteDeIn
         Assert.Equal(["200", "401", "404"], Codigos(caminhos, "/api/contas/{id}", "get"));
         Assert.Equal(["204", "400", "401", "404"], Codigos(caminhos, "/api/categorias/{id}", "delete"));
         Assert.Equal(["200", "400", "401", "404"], Codigos(caminhos, "/api/contas/{id}/extrato", "get"));
+        Assert.Equal(["200", "400", "401", "404"], Codigos(caminhos, "/api/contas/{id}/extrato.csv", "get"));
         Assert.Equal(["201", "400", "409"], Codigos(caminhos, "/api/auth/registrar", "post"));
         Assert.Equal(["200", "401"], Codigos(caminhos, "/api/auth/login", "post"));
         Assert.Equal(["200", "401", "404"], Codigos(caminhos, "/api/usuarios/me", "get"));
         Assert.Equal(["201", "400", "401", "404"], Codigos(caminhos, "/api/recorrencias", "post"));
         Assert.Equal(["204", "400", "401", "404"], Codigos(caminhos, "/api/recorrencias/{id}", "delete"));
+    }
+
+    [Fact]
+    public async Task ExportacaoCsvDocumentaOArquivoComoTextCsv()
+    {
+        var conteudo = (await ObterDocumento()).GetProperty("paths").GetProperty("/api/contas/{id}/extrato.csv").GetProperty("get")
+            .GetProperty("responses").GetProperty("200").GetProperty("content");
+
+        Assert.Equal(["text/csv"], conteudo.EnumerateObject().Select(c => c.Name).ToArray());
+        Assert.StartsWith("Data;Tipo;Descrição;Valor;Saldo após", conteudo.GetProperty("text/csv").GetProperty("example").GetString());
     }
 
     [Fact]
@@ -118,8 +129,7 @@ public sealed class DocumentacaoOpenApiTest(GranaApiFactory factory) : TesteDeIn
 
     private static bool TemExemplo(JsonElement elemento)
         => elemento.TryGetProperty("content", out var conteudo)
-            && conteudo.TryGetProperty(TipoJson, out var json)
-            && json.TryGetProperty("example", out _);
+            && conteudo.EnumerateObject().Any(tipo => tipo.Value.TryGetProperty("example", out _));
 
     private static string[] Codigos(JsonElement caminhos, string rota, string metodo)
         => caminhos.GetProperty(rota).GetProperty(metodo).GetProperty("responses").EnumerateObject().Select(r => r.Name).Order().ToArray();

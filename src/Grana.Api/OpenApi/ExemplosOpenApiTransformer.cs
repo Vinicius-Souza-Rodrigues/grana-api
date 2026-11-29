@@ -1,5 +1,6 @@
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using Grana.Api.Exportacao;
 using Microsoft.AspNetCore.Mvc.Controllers;
 using Microsoft.AspNetCore.OpenApi;
 using Microsoft.OpenApi;
@@ -33,6 +34,14 @@ public sealed class ExemplosOpenApiTransformer : IOpenApiOperationTransformer
                 continue;
 
             respostaOpenApi.Content ??= new Dictionary<string, OpenApiMediaType>();
+
+            if (corpo is string texto)
+            {
+                respostaOpenApi.Content.Remove(TipoJson);
+                respostaOpenApi.Content[ExtratoCsv.TipoConteudo] = new OpenApiMediaType { Example = JsonValue.Create(texto) };
+                continue;
+            }
+
             respostaOpenApi.Content[TipoJson] = new OpenApiMediaType { Example = Converter(corpo) };
         }
 
