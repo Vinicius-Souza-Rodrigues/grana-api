@@ -33,7 +33,7 @@ public sealed class LoginTest(GranaApiFactory factory) : TesteDeIntegracao(facto
         Assert.Equal(Email, jwt.GetClaim(JwtRegisteredClaimNames.Email).Value);
         Assert.Equal("Maria Silva", jwt.GetClaim(JwtRegisteredClaimNames.Name).Value);
         Assert.Equal(jwt.ValidTo, dados.GetProperty("expiraEm").GetDateTime());
-        Assert.Equal(TimeSpan.FromHours(2), jwt.ValidTo - jwt.IssuedAt);
+        Assert.Equal(TimeSpan.FromMinutes(15), jwt.ValidTo - jwt.IssuedAt);
     }
 
     [Fact]
@@ -70,7 +70,7 @@ public sealed class LoginTest(GranaApiFactory factory) : TesteDeIntegracao(facto
     {
         var configuracaoJwt = Factory.Services.GetRequiredService<IOptions<ConfiguracaoJwt>>();
         var usuario = Usuario.CriacaoUsuario("Maria Silva", Email, SenhaPadrao, s => s, new Notificacao());
-        var tokenExpirado = new GeradorToken(configuracaoJwt, new RelogioFixo(DateTimeOffset.UtcNow.AddHours(-2).AddSeconds(-5))).Gerar(usuario);
+        var tokenExpirado = new GeradorToken(configuracaoJwt, new RelogioFixo(DateTimeOffset.UtcNow.AddMinutes(-15).AddSeconds(-5))).Gerar(usuario);
 
         using var cliente = Factory.CreateClient();
         cliente.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", tokenExpirado.Token);

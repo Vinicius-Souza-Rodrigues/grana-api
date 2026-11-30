@@ -18,7 +18,8 @@ O objetivo do projeto é praticar regras de negócio bem feitas. Quem decide se 
 
 ## O que a API faz
 
-- **Usuários:** cadastro com nome, e-mail único e senha guardada só como hash, e login que devolve um token JWT válido por 2 horas. Todas as rotas, menos registro, login, `/health` e a documentação, exigem o token no cabeçalho `Authorization: Bearer`.
+- **Usuários:** cadastro com nome, e-mail único e senha guardada só como hash, e login que devolve um token JWT válido por 15 minutos e um refresh token válido por 7 dias. Todas as rotas, menos registro, login, refresh, logout, `/health` e a documentação, exigem o token no cabeçalho `Authorization: Bearer`.
+- **Refresh token:** `POST /api/auth/refresh` troca o refresh token por um JWT e um refresh token novos, e o usado deixa de valer. O banco guarda só o hash SHA-256. Se um refresh token já usado aparecer de novo, todos os refresh tokens do usuário são revogados. `POST /api/auth/logout` revoga o refresh token.
 - **Contas:** corrente, poupança ou carteira, com saldo inicial.
 - **Categorias:** de receita ou de despesa, com orçamento mensal opcional.
 - **Lançamentos:** entradas e saídas que atualizam o saldo da conta.
@@ -169,7 +170,7 @@ O arquivo `src/Grana.Api/Grana.Api.http` tem uma requisição para cada endpoint
 
 ### Documentação
 
-Com a API rodando, a documentação interativa fica em `http://localhost:5180/scalar`, e o documento OpenAPI em `http://localhost:5180/openapi/v1.json`. Cada endpoint traz um exemplo de requisição, exemplos de resposta para cada código possível (200, 201, 204, 400, 401, 404 e 409) e o esquema Bearer nas rotas protegidas. Para testar pelo Scalar, faça login, copie o `token` da resposta e cole em Authentication.
+Com a API rodando, a documentação interativa fica em `http://localhost:5180/scalar`, e o documento OpenAPI em `http://localhost:5180/openapi/v1.json`. Cada endpoint traz um exemplo de requisição, exemplos de resposta para cada código possível (200, 201, 204, 400, 401, 404, 409 e 429) e o esquema Bearer nas rotas protegidas. Para testar pelo Scalar, faça login, copie o `token` da resposta e cole em Authentication.
 
 ### Testes
 
@@ -201,6 +202,7 @@ dotnet test tests/Grana.Tests
 - [x] Lançamentos recorrentes com `BackgroundService`
 - [x] Exportação do extrato em CSV
 - [x] Rate limiting no login e no registro
+- [x] Refresh token com rotação e logout
 
 ---
 

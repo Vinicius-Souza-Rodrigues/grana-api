@@ -2,5 +2,8 @@ namespace Domain.Models;
 
 public sealed record TokenAcesso(string Token, DateTime ExpiraEm)
 {
-    public const int ValidadeEmHoras = 2;
+    public const int ValidadeEmMinutos = 15;
+
+    public string RefreshToken { get; init; }
+    public DateTime RefreshTokenExpiraEm { get; init; }
 }

@@ -66,7 +66,17 @@ public static class ExemplosOpenApi
         criadoEm = CriadoEm
     };
 
-    private static readonly object RequisicaoLancamento = new { contaId = IdNubank, categoriaId = IdMercado, valor = 250.00m, data = Data, descricao = "Feira do mês" };
+    private const string RefreshTokenExemplo = "q8Zl3vN0cX2mR7tY1bK9pW4sJ6hD5fG0aE8uI3oL2nM";
+
+    private static readonly object TokensEmitidos = new
+    {
+        token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4YzNmMWE2ZC05YjJlLTRkN2EtYjFjNS00ZThhMmY2ZDljM2IifQ.assinatura",
+        expiraEm = "2026-11-20T14:47:10Z",
+        refreshToken = RefreshTokenExemplo,
+        refreshTokenExpiraEm = "2026-11-27T14:32:10Z"
+    };
+
+    private static readonly object RequisicaoLancamento =new { contaId = IdNubank, categoriaId = IdMercado, valor = 250.00m, data = Data, descricao = "Feira do mês" };
     private static readonly object RequisicaoEditarLancamento = new { categoriaId = IdMercado, valor = 400.00m, data = Data, descricao = "Feira do mês" };
     private static readonly object RequisicaoTransferencia = new { contaOrigemId = IdNubank, contaDestinoId = IdInter, valor = 300.00m, data = Data, descricao = "Reserva de emergência" };
 
@@ -306,13 +316,25 @@ public static class ExemplosOpenApi
             new { email = "maria@email.com", senha = "senhaForte123" },
             new Dictionary<int, object>
             {
-                [200] = Sucesso(200, "Login realizado com sucesso.", new
-                {
-                    token = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiI4YzNmMWE2ZC05YjJlLTRkN2EtYjFjNS00ZThhMmY2ZDljM2IifQ.assinatura",
-                    expiraEm = "2026-11-20T16:32:10Z"
-                }),
+                [200] = Sucesso(200, "Login realizado com sucesso.", TokensEmitidos),
                 [401] = Erro(401, "E-mail ou senha inválidos."),
                 [429] = Erro(429, "Muitas tentativas. Tente novamente em 42 segundos.")
+            }),
+
+        [nameof(AuthController.Refresh)] = new(
+            new { refreshToken = RefreshTokenExemplo },
+            new Dictionary<int, object>
+            {
+                [200] = Sucesso(200, "Token renovado com sucesso.", TokensEmitidos),
+                [400] = Erro(400, "O refresh token é obrigatório."),
+                [401] = Erro(401, "Refresh token inválido ou expirado.")
+            }),
+
+        [nameof(AuthController.Logout)] = new(
+            new { refreshToken = RefreshTokenExemplo },
+            new Dictionary<int, object>
+            {
+                [400] = Erro(400, "O refresh token é obrigatório.")
             }),
 
         [nameof(UsuarioController.ObterUsuarioLogado)] = new(

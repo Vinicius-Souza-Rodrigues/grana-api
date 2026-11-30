@@ -24,14 +24,37 @@ public sealed class GeradorTokenTest
     private TokenAcesso GerarToken() => new GeradorToken(Options.Create(_configuracao), new RelogioFixo(Agora)).Gerar(_usuario);
 
     [Fact]
-    public void TokenExpiraEmDuasHoras()
+    public void TokenExpiraEmQuinzeMinutos()
     {
         var token = GerarToken();
         var jwt = new JsonWebToken(token.Token);
 
-        Assert.Equal(Agora.UtcDateTime.AddHours(2), token.ExpiraEm);
+        Assert.Equal(Agora.UtcDateTime.AddMinutes(15), token.ExpiraEm);
         Assert.Equal(token.ExpiraEm, jwt.ValidTo);
         Assert.Equal(Agora.UtcDateTime, jwt.IssuedAt);
+    }
+
+    [Fact]
+    public void RefreshTokenEhAleatorioComDuzentosECinquentaESeisBits()
+    {
+        var gerador = new GeradorToken(Options.Create(_configuracao), new RelogioFixo(Agora));
+
+        var tokens = Enumerable.Range(0, 100).Select(_ => gerador.GerarRefreshToken()).ToList();
+
+        Assert.Equal(100, tokens.Distinct().Count());
+        Assert.All(tokens, t => Assert.Equal(32, Base64UrlEncoder.DecodeBytes(t).Length));
+    }
+
+    [Fact]
+    public void HashDoRefreshTokenEhSha256EmHexadecimal()
+    {
+        var gerador = new GeradorToken(Options.Create(_configuracao), new RelogioFixo(Agora));
+
+        var hash = gerador.CalcularHashRefreshToken("abc");
+
+        Assert.Equal("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad", hash);
+        Assert.Equal(hash, gerador.CalcularHashRefreshToken("abc"));
+        Assert.NotEqual(hash, gerador.CalcularHashRefreshToken("abd"));
     }
 
     [Fact]

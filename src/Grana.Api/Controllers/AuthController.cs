@@ -46,6 +46,33 @@ public sealed class AuthController(IAuthService authService) : ApiController
         return Responder(notificacao, 200, "Login realizado com sucesso.", MontarToken(token));
     }
 
+    [EndpointSummary("Troca o refresh token por um token JWT e um refresh token novos")]
+    [ProducesResponseType(StatusCodes.Status200OK)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [HttpPost("refresh")]
+    public async Task<IActionResult> Refresh(RefreshTokenDto refreshToken, CancellationToken cancellationToken)
+    {
+        var notificacao = new Notificacao();
+
+        var token = await authService.Refresh(refreshToken, notificacao, cancellationToken);
+
+        return Responder(notificacao, 200, "Token renovado com sucesso.", MontarToken(token));
+    }
+
+    [EndpointSummary("Faz logout revogando o refresh token")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(StatusCodes.Status400BadRequest)]
+    [HttpPost("logout")]
+    public async Task<IActionResult> Logout(RefreshTokenDto refreshToken, CancellationToken cancellationToken)
+    {
+        var notificacao = new Notificacao();
+
+        await authService.Logout(refreshToken, notificacao, cancellationToken);
+
+        return ResponderSemConteudo(notificacao);
+    }
+
     private static object MontarDetalhe(Usuario usuario)
     {
         if (usuario is null)
@@ -68,7 +95,9 @@ public sealed class AuthController(IAuthService authService) : ApiController
         return new
         {
             token = token.Token,
-            expiraEm = token.ExpiraEm
+            expiraEm = token.ExpiraEm,
+            refreshToken = token.RefreshToken,
+            refreshTokenExpiraEm = token.RefreshTokenExpiraEm
         };
     }
 }

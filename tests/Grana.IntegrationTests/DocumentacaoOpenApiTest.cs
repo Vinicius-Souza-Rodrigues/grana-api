@@ -15,7 +15,7 @@ public sealed class DocumentacaoOpenApiTest(GranaApiFactory factory) : TesteDeIn
     {
         var operacoes = ListarOperacoes(await ObterDocumento()).ToList();
 
-        Assert.Equal(30, operacoes.Count);
+        Assert.Equal(32, operacoes.Count);
 
         foreach (var (rota, operacao) in operacoes)
         {
@@ -46,6 +46,8 @@ public sealed class DocumentacaoOpenApiTest(GranaApiFactory factory) : TesteDeIn
         Assert.Equal(["200", "400", "401", "404"], Codigos(caminhos, "/api/contas/{id}/extrato.csv", "get"));
         Assert.Equal(["201", "400", "409", "429"], Codigos(caminhos, "/api/auth/registrar", "post"));
         Assert.Equal(["200", "401", "429"], Codigos(caminhos, "/api/auth/login", "post"));
+        Assert.Equal(["200", "400", "401"], Codigos(caminhos, "/api/auth/refresh", "post"));
+        Assert.Equal(["204", "400"], Codigos(caminhos, "/api/auth/logout", "post"));
         Assert.Equal(["200", "401", "404"], Codigos(caminhos, "/api/usuarios/me", "get"));
         Assert.Equal(["201", "400", "401", "404"], Codigos(caminhos, "/api/recorrencias", "post"));
         Assert.Equal(["204", "400", "401", "404"], Codigos(caminhos, "/api/recorrencias/{id}", "delete"));
@@ -76,7 +78,7 @@ public sealed class DocumentacaoOpenApiTest(GranaApiFactory factory) : TesteDeIn
     public async Task SoAsRotasProtegidasPedemBearer()
     {
         var operacoes = ListarOperacoes(await ObterDocumento()).ToList();
-        var publicas = new[] { "POST /api/auth/registrar", "POST /api/auth/login" };
+        var publicas = new[] { "POST /api/auth/registrar", "POST /api/auth/login", "POST /api/auth/refresh", "POST /api/auth/logout" };
 
         foreach (var (rota, operacao) in operacoes)
         {

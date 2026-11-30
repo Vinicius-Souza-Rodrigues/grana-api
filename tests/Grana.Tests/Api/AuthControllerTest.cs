@@ -29,7 +29,75 @@ public sealed class AuthControllerTest
         var configuracaoJwt = new ConfiguracaoJwt { Chave = "chave-de-teste-com-mais-de-32-caracteres", Emissor = "grana-api", Audiencia = "grana-api" };
         var geradorToken = new GeradorToken(Options.Create(configuracaoJwt), TimeProvider.System);
 
-        _controller = new AuthController(new AuthService(new UsuarioRepository(_contexto), _hashSenha, geradorToken, new UnitOfWork(_contexto)));
+        _controller = new AuthController(new AuthService(new UsuarioRepository(_contexto), new RefreshTokenRepository(_contexto), _hashSenha, geradorToken, new UnitOfWork(_contexto), TimeProvider.System));
+    }
+
+    private async Task<string> LogarMaria()
+    {
+        await RegistrarMaria();
+
+        var resultado = Assert.IsType<ObjectResult>(await _controller.Login(new UsuarioLoginDto("maria@email.com", "senhaForte123"), CancellationToken.None));
+
+        return LerJson(resultado).GetProperty("dados").GetProperty("refreshToken").GetString();
+    }
+
+    [Fact]
+    public async Task RefreshDevolveUmParNovo()
+    {
+        var refreshToken = await LogarMaria();
+
+        var resultado = Assert.IsType<ObjectResult>(await _controller.Refresh(new RefreshTokenDto(refreshToken), CancellationToken.None));
+        var json = LerJson(resultado);
+        var dados = json.GetProperty("dados");
+
+        Assert.Equal(200, resultado.StatusCode);
+        Assert.Equal("Token renovado com sucesso.", json.GetProperty("mensagem").GetString());
+        Assert.False(string.IsNullOrWhiteSpace(dados.GetProperty("token").GetString()));
+        Assert.NotEqual(refreshToken, dados.GetProperty("refreshToken").GetString());
+    }
+
+    [Fact]
+    public async Task RefreshComTokenInvalidoRetorna401()
+    {
+        var resultado = Assert.IsType<ObjectResult>(await _controller.Refresh(new RefreshTokenDto("token-que-nao-existe"), CancellationToken.None));
+
+        Assert.Equal(401, resultado.StatusCode);
+        Assert.Equal("Refresh token inválido ou expirado.", LerJson(resultado).GetProperty("erros")[0].GetString());
+    }
+
+    [Fact]
+    public async Task RefreshSemTokenRetorna400()
+    {
+        var resultado = Assert.IsType<ObjectResult>(await _controller.Refresh(new RefreshTokenDto(" "), CancellationToken.None));
+
+        Assert.Equal(400, resultado.StatusCode);
+        Assert.Equal("O refresh token é obrigatório.", LerJson(resultado).GetProperty("erros")[0].GetString());
+    }
+
+    [Fact]
+    public async Task LogoutRetorna204EDepoisORefreshRetorna401()
+    {
+        var refreshToken = await LogarMaria();
+
+        var logout = await _controller.Logout(new RefreshTokenDto(refreshToken), CancellationToken.None);
+        var refresh = Assert.IsType<ObjectResult>(await _controller.Refresh(new RefreshTokenDto(refreshToken), CancellationToken.None));
+
+        Assert.IsType<NoContentResult>(logout);
+        Assert.Equal(401, refresh.StatusCode);
+    }
+
+    [Fact]
+    public async Task LogoutComTokenDesconhecidoTambemRetorna204()
+    {
+        Assert.IsType<NoContentResult>(await _controller.Logout(new RefreshTokenDto("token-que-nao-existe"), CancellationToken.None));
+    }
+
+    [Fact]
+    public async Task LogoutSemTokenRetorna400()
+    {
+        var resultado = Assert.IsType<ObjectResult>(await _controller.Logout(new RefreshTokenDto(null), CancellationToken.None));
+
+        Assert.Equal(400, resultado.StatusCode);
     }
 
     private async Task RegistrarMaria()
@@ -43,10 +111,13 @@ public sealed class AuthControllerTest
         var resultado = Assert.IsType<ObjectResult>(await _controller.Login(new UsuarioLoginDto("maria@email.com", "senhaForte123"), CancellationToken.None));
         var dados = LerJson(resultado).GetProperty("dados");
         var expiraEm = dados.GetProperty("expiraEm").GetDateTime();
+        var refreshTokenExpiraEm = dados.GetProperty("refreshTokenExpiraEm").GetDateTime();
 
         Assert.Equal(200, resultado.StatusCode);
         Assert.False(string.IsNullOrWhiteSpace(dados.GetProperty("token").GetString()));
-        Assert.InRange(expiraEm, DateTime.UtcNow.AddHours(2).AddMinutes(-1), DateTime.UtcNow.AddHours(2).AddMinutes(1));
+        Assert.False(string.IsNullOrWhiteSpace(dados.GetProperty("refreshToken").GetString()));
+        Assert.InRange(expiraEm, DateTime.UtcNow.AddMinutes(14), DateTime.UtcNow.AddMinutes(16));
+        Assert.InRange(refreshTokenExpiraEm, DateTime.UtcNow.AddDays(7).AddMinutes(-1), DateTime.UtcNow.AddDays(7).AddMinutes(1));
     }
 
     [Fact]
