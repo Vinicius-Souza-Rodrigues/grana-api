@@ -35,5 +35,11 @@ public sealed class Notificacao
         _notificacoes.Add(notificacao);
     }
 
+    public void AdicionarNaoProcessavel(string notificacao)
+    {
+        Tipo = TipoNotificacaoEnum.NaoProcessavel;
+        _notificacoes.Add(notificacao);
+    }
+
     public void AdicionarAviso(string aviso) => _avisos.Add(aviso);
 }

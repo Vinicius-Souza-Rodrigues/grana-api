@@ -78,7 +78,7 @@ public sealed class PersistenciaTest
         using (var contexto = NovoContexto())
         {
             var service = new TransferenciaService(new TransferenciaRepository(contexto), new ContaRepository(contexto), new UnitOfWork(contexto));
-            await service.CriarTransferencia(UsuarioDeTeste.Id, new TransferenciaCriarDto(origem.Id, destino.Id, 300m, Hoje, null), _notificacao, CancellationToken.None);
+            await service.CriarTransferencia(UsuarioDeTeste.Id, new TransferenciaCriarDto(origem.Id, destino.Id, 300m, Hoje, null), null, _notificacao, CancellationToken.None);
         }
 
         using var leitura = NovoContexto();
@@ -98,7 +98,7 @@ public sealed class PersistenciaTest
         using (var contexto = NovoContexto())
         {
             var service = new TransferenciaService(new TransferenciaRepository(contexto), new ContaRepository(contexto), new UnitOfWork(contexto));
-            await service.CriarTransferencia(UsuarioDeTeste.Id, new TransferenciaCriarDto(origem.Id, destino.Id, 300m, Hoje, null), _notificacao, CancellationToken.None);
+            await service.CriarTransferencia(UsuarioDeTeste.Id, new TransferenciaCriarDto(origem.Id, destino.Id, 300m, Hoje, null), null, _notificacao, CancellationToken.None);
         }
 
         using var leitura = NovoContexto();

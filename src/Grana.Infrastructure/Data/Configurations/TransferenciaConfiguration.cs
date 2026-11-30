@@ -29,6 +29,14 @@ public sealed class TransferenciaConfiguration : IEntityTypeConfiguration<Transf
 
         builder.Property(t => t.CriadoEm).IsRequired();
 
+        builder.Property(t => t.ChaveIdempotencia).HasMaxLength(Transferencia.TamanhoMaximoChaveIdempotencia);
+
+        builder.HasIndex(t => t.IdUsuario);
+
+        builder.HasIndex(t => new { t.IdUsuario, t.ChaveIdempotencia })
+            .IsUnique()
+            .HasFilter("chave_idempotencia IS NOT NULL");
+
         builder.HasOne(t => t.ContaOrigem)
             .WithMany()
             .HasForeignKey(t => t.IdContaOrigem)

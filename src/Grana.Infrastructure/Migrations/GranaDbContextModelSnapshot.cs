@@ -285,6 +285,11 @@ namespace Grana.Infrastructure.Migrations
                         .HasColumnType("uuid")
                         .HasColumnName("id");
 
+                    b.Property<string>("ChaveIdempotencia")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("chave_idempotencia");
+
                     b.Property<DateTime>("CriadoEm")
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("criado_em");
@@ -326,6 +331,11 @@ namespace Grana.Infrastructure.Migrations
 
                     b.HasIndex("IdUsuario")
                         .HasDatabaseName("ix_transferencias_id_usuario");
+
+                    b.HasIndex("IdUsuario", "ChaveIdempotencia")
+                        .IsUnique()
+                        .HasDatabaseName("ix_transferencias_id_usuario_chave_idempotencia")
+                        .HasFilter("chave_idempotencia IS NOT NULL");
 
                     b.ToTable("transferencias", (string)null);
                 });

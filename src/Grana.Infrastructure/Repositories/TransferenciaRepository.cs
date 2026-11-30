@@ -21,6 +21,13 @@ public sealed class TransferenciaRepository(GranaDbContext contexto) : ITransfer
         return TransferenciasCompletas.FirstOrDefaultAsync(t => t.IdUsuario == idUsuario && t.Id == idTransferencia, cancellationToken);
     }
 
+    public Task<Transferencia> ObterTransferenciaPorChaveIdempotencia(Guid idUsuario, string chaveIdempotencia, CancellationToken cancellationToken)
+    {
+        return TransferenciasCompletas
+            .AsNoTracking()
+            .FirstOrDefaultAsync(t => t.IdUsuario == idUsuario && t.ChaveIdempotencia == chaveIdempotencia, cancellationToken);
+    }
+
     public Task RemoverTransferencia(Transferencia transferencia, CancellationToken cancellationToken)
     {
         contexto.Transferencias.Remove(transferencia);

@@ -37,6 +37,9 @@ public abstract class ApiController : ControllerBase
                 case TipoNotificacaoEnum.NaoAutorizado:
                     codigoErro = 401;
                     break;
+                case TipoNotificacaoEnum.NaoProcessavel:
+                    codigoErro = 422;
+                    break;
                 default:
                     codigoErro = 400;
                     break;

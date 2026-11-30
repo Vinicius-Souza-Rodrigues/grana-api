@@ -8,6 +8,7 @@
 @categoriaSemUsoId = {{criarCategoriaSemUso.response.body.$.dados.id}}
 @lancamentoId = {{criarLancamento.response.body.$.dados.lancamento.id}}
 @transferenciaId = {{criarTransferencia.response.body.$.dados.transferencia.id}}
+@chaveIdempotencia = transferencia-reserva-2026-11-21
 @recorrenciaId = {{criarRecorrencia.response.body.$.dados.id}}
 @token = {{login.response.body.$.dados.token}}
 @refreshToken = {{login.response.body.$.dados.refreshToken}}
@@ -269,11 +270,42 @@ Content-Type: application/json
 POST {{Grana.Api_HostAddress}}/api/transferencias
 Authorization: Bearer {{token}}
 Content-Type: application/json
+Idempotency-Key: {{chaveIdempotencia}}
 
 {
   "contaOrigemId": "{{contaId}}",
   "contaDestinoId": "{{contaDestinoId}}",
   "valor": 300.00,
+  "data": "2026-11-21",
+  "descricao": "Reserva de emergência"
+}
+
+### Transferências: repetir com a mesma Idempotency-Key (devolve a mesma transferência, sem transferir de novo)
+
+POST {{Grana.Api_HostAddress}}/api/transferencias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Idempotency-Key: {{chaveIdempotencia}}
+
+{
+  "contaOrigemId": "{{contaId}}",
+  "contaDestinoId": "{{contaDestinoId}}",
+  "valor": 300.00,
+  "data": "2026-11-21",
+  "descricao": "Reserva de emergência"
+}
+
+### Transferências: mesma Idempotency-Key com outro valor (422)
+
+POST {{Grana.Api_HostAddress}}/api/transferencias
+Authorization: Bearer {{token}}
+Content-Type: application/json
+Idempotency-Key: {{chaveIdempotencia}}
+
+{
+  "contaOrigemId": "{{contaId}}",
+  "contaDestinoId": "{{contaDestinoId}}",
+  "valor": 50.00,
   "data": "2026-11-21",
   "descricao": "Reserva de emergência"
 }

@@ -70,6 +70,19 @@ public sealed class ApiControllerTest
     }
 
     [Fact]
+    public void ResponderNaoProcessavel()
+    {
+        _notificacao.AdicionarNaoProcessavel("Essa Idempotency-Key já foi usada com outros dados.");
+
+        var resultado = Assert.IsType<ObjectResult>(_controller.ChamarResponder(_notificacao, 200, "Ok"));
+        var json = LerJson(resultado);
+
+        Assert.Equal(422, resultado.StatusCode);
+        Assert.Equal(422, json.GetProperty("codigo").GetInt32());
+        Assert.Equal("Essa Idempotency-Key já foi usada com outros dados.", json.GetProperty("erros")[0].GetString());
+    }
+
+    [Fact]
     public void ResponderNaoAutorizado()
     {
         _notificacao.AdicionarNaoAutorizado("E-mail ou senha inválidos.");

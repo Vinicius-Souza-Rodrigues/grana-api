@@ -33,15 +33,50 @@ public sealed class Transferencia
     public DateOnly Data { get; private set; }
     public string Descricao { get; private set; }
     public DateTime CriadoEm { get; private set; }
+    public string ChaveIdempotencia { get; private set; }
 
     public const int TamanhoMaximoDescricao = 100;
+    public const int TamanhoMaximoChaveIdempotencia = 255;
+    public const string MensagemChaveReutilizada = "Essa Idempotency-Key já foi usada com outros dados.";
 
-    public static Transferencia CriacaoTransferencia(Conta contaOrigem, Conta contaDestino, decimal valor, DateOnly data, string descricao, Notificacao notificacao)
+    public static void ValidarChaveIdempotencia(string chaveIdempotencia, Notificacao notificacao)
+    {
+        if (chaveIdempotencia is null)
+            return;
+
+        if (string.IsNullOrWhiteSpace(chaveIdempotencia))
+            notificacao.Adicionar("A Idempotency-Key não pode ser vazia.");
+        else if (chaveIdempotencia.Length > TamanhoMaximoChaveIdempotencia)
+            notificacao.Adicionar("A Idempotency-Key não pode ter mais que 255 caracteres.");
+    }
+
+    public void AssociarChaveIdempotencia(string chaveIdempotencia) => ChaveIdempotencia = chaveIdempotencia;
+
+    public void ValidarRepeticao(Guid idContaOrigem, Guid idContaDestino, decimal valor, DateOnly data, string descricao, Notificacao notificacao)
+    {
+        var mesmosDados = IdContaOrigem == idContaOrigem
+            && IdContaDestino == idContaDestino
+            && Valor == valor
+            && Data == data
+            && Descricao == NormalizarDescricao(descricao);
+
+        if (!mesmosDados)
+            notificacao.AdicionarNaoProcessavel(MensagemChaveReutilizada);
+    }
+
+    private static string NormalizarDescricao(string descricao)
     {
         descricao = descricao?.Trim();
 
         if (string.IsNullOrEmpty(descricao))
-            descricao = null;
+            return null;
+
+        return descricao;
+    }
+
+    public static Transferencia CriacaoTransferencia(Conta contaOrigem, Conta contaDestino, decimal valor, DateOnly data, string descricao, Notificacao notificacao)
+    {
+        descricao = NormalizarDescricao(descricao);
 
         if (contaOrigem is null)
             notificacao.Adicionar("A conta de origem é obrigatória.");
