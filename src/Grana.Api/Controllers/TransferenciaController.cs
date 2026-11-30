@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using Application.Dtos;
 using Application.Interfaces;
 using Domain.Models;
@@ -16,12 +17,13 @@ public sealed class TransferenciaController(ITransferenciaService transferenciaS
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status404NotFound)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status422UnprocessableEntity)]
     [HttpPost]
-    public async Task<IActionResult> CriarTransferencia(TransferenciaCriarDto transferenciaCriar, CancellationToken cancellationToken)
+    public async Task<IActionResult> CriarTransferencia(TransferenciaCriarDto transferenciaCriar, [FromHeader(Name = "Idempotency-Key"), Description("Opcional. Repetir a mesma chave com os mesmos dados devolve a transferência já feita, sem transferir de novo.")] string chaveIdempotencia, CancellationToken cancellationToken)
     {
         var notificacao = new Notificacao();
 
-        var transferencia = await transferenciaService.CriarTransferencia(UsuarioId, transferenciaCriar, notificacao, cancellationToken);
+        var transferencia = await transferenciaService.CriarTransferencia(UsuarioId, transferenciaCriar, chaveIdempotencia, notificacao, cancellationToken);
 
         return ResponderCriado(notificacao, nameof(ObterTransferenciaPorId), new { id = transferencia?.Id }, "Transferência realizada com sucesso.", MontarComSaldos(transferencia));
     }

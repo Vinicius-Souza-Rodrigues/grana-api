@@ -23,7 +23,7 @@ O objetivo do projeto é praticar regras de negócio bem feitas. Quem decide se 
 - **Contas:** corrente, poupança ou carteira, com saldo inicial.
 - **Categorias:** de receita ou de despesa, com orçamento mensal opcional.
 - **Lançamentos:** entradas e saídas que atualizam o saldo da conta.
-- **Transferências:** dinheiro de uma conta para outra.
+- **Transferências:** dinheiro de uma conta para outra. O cabeçalho opcional `Idempotency-Key` evita que um clique duplo transfira duas vezes: repetir a mesma chave com os mesmos dados devolve a transferência já feita, e com dados diferentes a API responde 422.
 - **Lançamentos recorrentes:** um lançamento que se repete todo mês, como o aluguel no dia 5. Um `BackgroundService` gera os lançamentos vencidos, inclusive os meses atrasados de quando a API estava desligada, e nunca gera o mesmo mês duas vezes. Dia 31 vira o último dia em meses mais curtos.
 - **Orçamento, resumo mensal e extrato:** quanto foi gasto, o saldo do mês e as movimentações de cada conta.
 - **Extrato em CSV:** o extrato de uma conta exportado em CSV, com os mesmos filtros de período, pronto para abrir no Excel em português.
@@ -170,7 +170,7 @@ O arquivo `src/Grana.Api/Grana.Api.http` tem uma requisição para cada endpoint
 
 ### Documentação
 
-Com a API rodando, a documentação interativa fica em `http://localhost:5180/scalar`, e o documento OpenAPI em `http://localhost:5180/openapi/v1.json`. Cada endpoint traz um exemplo de requisição, exemplos de resposta para cada código possível (200, 201, 204, 400, 401, 404, 409 e 429) e o esquema Bearer nas rotas protegidas. Para testar pelo Scalar, faça login, copie o `token` da resposta e cole em Authentication.
+Com a API rodando, a documentação interativa fica em `http://localhost:5180/scalar`, e o documento OpenAPI em `http://localhost:5180/openapi/v1.json`. Cada endpoint traz um exemplo de requisição, exemplos de resposta para cada código possível (200, 201, 204, 400, 401, 404, 409, 422 e 429) e o esquema Bearer nas rotas protegidas. Para testar pelo Scalar, faça login, copie o `token` da resposta e cole em Authentication.
 
 ### Testes
 
@@ -203,6 +203,7 @@ dotnet test tests/Grana.Tests
 - [x] Exportação do extrato em CSV
 - [x] Rate limiting no login e no registro
 - [x] Refresh token com rotação e logout
+- [x] Idempotência em transferências
 
 ---
 

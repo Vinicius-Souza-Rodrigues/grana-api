@@ -6,4 +6,5 @@ public enum TipoNotificacaoEnum
     NaoEncontrado = 2,
     Conflito = 3,
     NaoAutorizado = 4,
+    NaoProcessavel = 5,
 }

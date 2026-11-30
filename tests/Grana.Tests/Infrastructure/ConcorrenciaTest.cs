@@ -66,9 +66,9 @@ public sealed class ConcorrenciaTest
         await new ContaRepository(segundo).ObterContaPorId(UsuarioDeTeste.Id, destino.Id, CancellationToken.None);
 
         var transferenciaPrimeira = await new TransferenciaService(new TransferenciaRepository(primeiro), new ContaRepository(primeiro), new UnitOfWork(primeiro))
-            .CriarTransferencia(UsuarioDeTeste.Id, new TransferenciaCriarDto(origem.Id, destino.Id, 70m, Hoje, null), notificacaoPrimeira, CancellationToken.None);
+            .CriarTransferencia(UsuarioDeTeste.Id, new TransferenciaCriarDto(origem.Id, destino.Id, 70m, Hoje, null), null, notificacaoPrimeira, CancellationToken.None);
         var transferenciaSegunda = await new TransferenciaService(new TransferenciaRepository(segundo), new ContaRepository(segundo), new UnitOfWork(segundo))
-            .CriarTransferencia(UsuarioDeTeste.Id, new TransferenciaCriarDto(origem.Id, destino.Id, 70m, Hoje, null), notificacaoSegunda, CancellationToken.None);
+            .CriarTransferencia(UsuarioDeTeste.Id, new TransferenciaCriarDto(origem.Id, destino.Id, 70m, Hoje, null), null, notificacaoSegunda, CancellationToken.None);
 
         using var leitura = NovoContexto();
         var contaRepositorio = new ContaRepository(leitura);

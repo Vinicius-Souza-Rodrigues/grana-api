@@ -41,7 +41,7 @@ public sealed class TransferenciaControllerTest
         var origem = await AdicionarConta("Origem", 1500m);
         var destino = await AdicionarConta("Destino", 500m);
 
-        var resultado = Assert.IsType<CreatedAtActionResult>(await _controller.CriarTransferencia(new TransferenciaCriarDto(origem.Id, destino.Id, 300m, Hoje, "Reserva"), CancellationToken.None));
+        var resultado = Assert.IsType<CreatedAtActionResult>(await _controller.CriarTransferencia(new TransferenciaCriarDto(origem.Id, destino.Id, 300m, Hoje, "Reserva"), null, CancellationToken.None));
 
         var dados = JsonDocument.Parse(JsonSerializer.Serialize(resultado.Value, _opcoesJson)).RootElement.GetProperty("dados");
         Assert.Equal(201, resultado.StatusCode);
@@ -60,7 +60,7 @@ public sealed class TransferenciaControllerTest
         var origem = await AdicionarConta("Origem", 1500m);
         var destino = await AdicionarConta("Destino", 500m);
 
-        var resultado = Assert.IsType<CreatedAtActionResult>(await _controller.CriarTransferencia(new TransferenciaCriarDto(origem.Id, destino.Id, 300m, Hoje, null), CancellationToken.None));
+        var resultado = Assert.IsType<CreatedAtActionResult>(await _controller.CriarTransferencia(new TransferenciaCriarDto(origem.Id, destino.Id, 300m, Hoje, null), null, CancellationToken.None));
 
         var id = JsonDocument.Parse(JsonSerializer.Serialize(resultado.Value, _opcoesJson)).RootElement.GetProperty("dados").GetProperty("transferencia").GetProperty("id").GetGuid();
         var obtida = Assert.IsType<ObjectResult>(await _controller.ObterTransferenciaPorId(id, CancellationToken.None));
@@ -75,7 +75,7 @@ public sealed class TransferenciaControllerTest
         destino.Desativar(new Notificacao());
         await _contexto.SaveChangesAsync();
 
-        var resultado = Assert.IsType<ObjectResult>(await _controller.CriarTransferencia(new TransferenciaCriarDto(origem.Id, destino.Id, 300m, Hoje, null), CancellationToken.None));
+        var resultado = Assert.IsType<ObjectResult>(await _controller.CriarTransferencia(new TransferenciaCriarDto(origem.Id, destino.Id, 300m, Hoje, null), null, CancellationToken.None));
 
         var erros = LerJson(resultado).GetProperty("erros").EnumerateArray().Select(e => e.GetString()).ToList();
         Assert.Equal(400, resultado.StatusCode);
@@ -134,7 +134,7 @@ public sealed class TransferenciaControllerTest
     {
         var destino = await AdicionarConta("Destino", 500m);
 
-        var resultado = Assert.IsType<ObjectResult>(await _controller.CriarTransferencia(new TransferenciaCriarDto(Guid.NewGuid(), destino.Id, 300m, Hoje, null), CancellationToken.None));
+        var resultado = Assert.IsType<ObjectResult>(await _controller.CriarTransferencia(new TransferenciaCriarDto(Guid.NewGuid(), destino.Id, 300m, Hoje, null), null, CancellationToken.None));
 
         Assert.Equal(404, resultado.StatusCode);
         Assert.Equal("Conta de origem não encontrada.", LerJson(resultado).GetProperty("erros")[0].GetString());
@@ -146,7 +146,7 @@ public sealed class TransferenciaControllerTest
     {
         var origem = await AdicionarConta("Origem", 1500m);
 
-        var resultado = Assert.IsType<ObjectResult>(await _controller.CriarTransferencia(new TransferenciaCriarDto(origem.Id, Guid.NewGuid(), 300m, Hoje, null), CancellationToken.None));
+        var resultado = Assert.IsType<ObjectResult>(await _controller.CriarTransferencia(new TransferenciaCriarDto(origem.Id, Guid.NewGuid(), 300m, Hoje, null), null, CancellationToken.None));
 
         Assert.Equal(404, resultado.StatusCode);
         Assert.Equal("Conta de destino não encontrada.", LerJson(resultado).GetProperty("erros")[0].GetString());
@@ -253,19 +253,136 @@ public sealed class TransferenciaControllerTest
         Assert.Equal("Transferência não encontrada.", LerJson(resultado).GetProperty("erros")[0].GetString());
     }
 
+    [Fact]
+    public async Task RepetirComAMesmaChaveDevolveAMesmaTransferenciaSemMexerNosSaldos()
+    {
+        var origem = await AdicionarConta("Origem", 1500m);
+        var destino = await AdicionarConta("Destino", 500m);
+
+        var primeira = Assert.IsType<CreatedAtActionResult>(await Transferir(origem, destino, 300m, "clique-1"));
+        var repetida = Assert.IsType<CreatedAtActionResult>(await Transferir(origem, destino, 300m, "clique-1"));
+        var dadosPrimeira = LerJson(primeira).GetProperty("dados");
+        var dadosRepetida = LerJson(repetida).GetProperty("dados");
+
+        Assert.Equal(201, repetida.StatusCode);
+        Assert.Equal(dadosPrimeira.GetProperty("transferencia").GetProperty("id").GetGuid(), dadosRepetida.GetProperty("transferencia").GetProperty("id").GetGuid());
+        Assert.Equal(1200m, dadosRepetida.GetProperty("saldoContaOrigem").GetDecimal());
+        Assert.Equal(800m, dadosRepetida.GetProperty("saldoContaDestino").GetDecimal());
+        Assert.Equal(1200m, origem.Saldo);
+        Assert.Equal(800m, destino.Saldo);
+        Assert.Single(await ListarTodas());
+    }
+
+    [Fact]
+    public async Task RepeticaoDevolve201MesmoQueOSaldoNaoCubraMaisOValor()
+    {
+        var origem = await AdicionarConta("Origem", 300m);
+        var destino = await AdicionarConta("Destino", 0m);
+
+        await Transferir(origem, destino, 300m, "clique-1");
+        var repetida = Assert.IsType<CreatedAtActionResult>(await Transferir(origem, destino, 300m, "clique-1"));
+
+        Assert.Equal(201, repetida.StatusCode);
+        Assert.Equal(0m, origem.Saldo);
+        Assert.Single(await ListarTodas());
+    }
+
+    [Fact]
+    public async Task MesmaChaveComOutroValorRetorna422()
+    {
+        var origem = await AdicionarConta("Origem", 1500m);
+        var destino = await AdicionarConta("Destino", 500m);
+        await Transferir(origem, destino, 300m, "clique-1");
+
+        var resultado = Assert.IsType<ObjectResult>(await Transferir(origem, destino, 50m, "clique-1"));
+
+        Assert.Equal(422, resultado.StatusCode);
+        Assert.Equal("Essa Idempotency-Key já foi usada com outros dados.", LerJson(resultado).GetProperty("erros")[0].GetString());
+        Assert.Equal(1200m, origem.Saldo);
+        Assert.Single(await ListarTodas());
+    }
+
+    [Fact]
+    public async Task ChavesDiferentesCriamDuasTransferencias()
+    {
+        var origem = await AdicionarConta("Origem", 1500m);
+        var destino = await AdicionarConta("Destino", 500m);
+
+        await Transferir(origem, destino, 300m, "clique-1");
+        await Transferir(origem, destino, 300m, "clique-2");
+
+        Assert.Equal(900m, origem.Saldo);
+        Assert.Equal(2, (await ListarTodas()).Count);
+    }
+
+    [Fact]
+    public async Task ChaveComMaisDeDuzentosECinquentaECincoCaracteresRetorna400()
+    {
+        var origem = await AdicionarConta("Origem", 1500m);
+        var destino = await AdicionarConta("Destino", 500m);
+
+        var resultado = Assert.IsType<ObjectResult>(await Transferir(origem, destino, 300m, new string('a', 256)));
+
+        Assert.Equal(400, resultado.StatusCode);
+        Assert.Equal("A Idempotency-Key não pode ter mais que 255 caracteres.", LerJson(resultado).GetProperty("erros")[0].GetString());
+        Assert.Empty(await ListarTodas());
+    }
+
+    [Fact]
+    public async Task MesmaChaveEmDoisUsuariosCriaDuasTransferencias()
+    {
+        var outroUsuario = Guid.NewGuid();
+        var controllerOutroUsuario = UsuarioDeTeste.Logar(new TransferenciaController(new TransferenciaService(_transferenciaRepositorio, _contaRepositorio, new UnitOfWork(_contexto))), outroUsuario);
+        var origem = await AdicionarConta("Origem", 1500m);
+        var destino = await AdicionarConta("Destino", 500m);
+        var origemOutroUsuario = await AdicionarConta("Origem", 1500m, outroUsuario);
+        var destinoOutroUsuario = await AdicionarConta("Destino", 500m, outroUsuario);
+
+        var minha = Assert.IsType<CreatedAtActionResult>(await Transferir(origem, destino, 300m, "clique-1"));
+        var doOutro = Assert.IsType<CreatedAtActionResult>(await controllerOutroUsuario.CriarTransferencia(new TransferenciaCriarDto(origemOutroUsuario.Id, destinoOutroUsuario.Id, 300m, Hoje, null), "clique-1", CancellationToken.None));
+
+        Assert.NotEqual(LerJson(minha).GetProperty("dados").GetProperty("transferencia").GetProperty("id").GetGuid(), LerJson(doOutro).GetProperty("dados").GetProperty("transferencia").GetProperty("id").GetGuid());
+        Assert.Equal(1200m, origem.Saldo);
+        Assert.Equal(1200m, origemOutroUsuario.Saldo);
+    }
+
+    [Fact]
+    public async Task DepoisDeExcluirATransferenciaAChavePodeSerUsadaDeNovo()
+    {
+        var origem = await AdicionarConta("Origem", 1500m);
+        var destino = await AdicionarConta("Destino", 500m);
+        var primeira = Assert.IsType<CreatedAtActionResult>(await Transferir(origem, destino, 300m, "clique-1"));
+        var idPrimeira = LerJson(primeira).GetProperty("dados").GetProperty("transferencia").GetProperty("id").GetGuid();
+        await _controller.ExcluirTransferencia(idPrimeira, CancellationToken.None);
+
+        var nova = Assert.IsType<CreatedAtActionResult>(await Transferir(origem, destino, 300m, "clique-1"));
+
+        Assert.NotEqual(idPrimeira, LerJson(nova).GetProperty("dados").GetProperty("transferencia").GetProperty("id").GetGuid());
+        Assert.Equal(1200m, origem.Saldo);
+        Assert.Single(await ListarTodas());
+    }
+
+    private Task<IActionResult> Transferir(Conta origem, Conta destino, decimal valor, string chaveIdempotencia)
+        => _controller.CriarTransferencia(new TransferenciaCriarDto(origem.Id, destino.Id, valor, Hoje, null), chaveIdempotencia, CancellationToken.None);
+
+    private Task<IReadOnlyList<Transferencia>> ListarTodas()
+        => _transferenciaRepositorio.ListarTransferencias(UsuarioDeTeste.Id, FiltroTransferencia.CriarFiltro(null, null, null, new Notificacao()), CancellationToken.None);
+
     private static Conta CriarConta(string nome)
-        => Conta.CriacaoConta(UsuarioDeTeste.Id, nome, TipoContaEnum.Corrente, 1000m, new Notificacao());
+        =>Conta.CriacaoConta(UsuarioDeTeste.Id, nome, TipoContaEnum.Corrente, 1000m, new Notificacao());
 
     private async Task<Guid> CriarTransferenciaPeloEndpoint(Conta origem, Conta destino, decimal valor)
     {
-        var resultado = Assert.IsType<CreatedAtActionResult>(await _controller.CriarTransferencia(new TransferenciaCriarDto(origem.Id, destino.Id, valor, Hoje, null), CancellationToken.None));
+        var resultado = Assert.IsType<CreatedAtActionResult>(await _controller.CriarTransferencia(new TransferenciaCriarDto(origem.Id, destino.Id, valor, Hoje, null), null, CancellationToken.None));
 
         return JsonDocument.Parse(JsonSerializer.Serialize(resultado.Value, _opcoesJson)).RootElement.GetProperty("dados").GetProperty("transferencia").GetProperty("id").GetGuid();
     }
 
-    private async Task<Conta> AdicionarConta(string nome, decimal saldo)
+    private Task<Conta> AdicionarConta(string nome, decimal saldo) => AdicionarConta(nome, saldo, UsuarioDeTeste.Id);
+
+    private async Task<Conta> AdicionarConta(string nome, decimal saldo, Guid idUsuario)
     {
-        var conta = Conta.CriacaoConta(UsuarioDeTeste.Id, nome, TipoContaEnum.Corrente, saldo, new Notificacao());
+        var conta = Conta.CriacaoConta(idUsuario, nome, TipoContaEnum.Corrente, saldo, new Notificacao());
         await _contaRepositorio.AdicionarConta(conta, CancellationToken.None);
         await _contexto.SaveChangesAsync();
 

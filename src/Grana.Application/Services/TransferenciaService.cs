@@ -7,8 +7,18 @@ namespace Application.Services;
 
 public sealed class TransferenciaService(ITransferenciaRepository transferenciaRepository, IContaRepository contaRepository, IUnitOfWork unitOfWork) : ITransferenciaService
 {
-    public async Task<Transferencia> CriarTransferencia(Guid idUsuario, TransferenciaCriarDto dto, Notificacao notificacao, CancellationToken cancellationToken)
+    public async Task<Transferencia> CriarTransferencia(Guid idUsuario, TransferenciaCriarDto dto, string chaveIdempotencia, Notificacao notificacao, CancellationToken cancellationToken)
     {
+        Transferencia.ValidarChaveIdempotencia(chaveIdempotencia, notificacao);
+
+        if (notificacao.TemNotificacoes)
+            return null;
+
+        var repetida = await ObterRepeticao(idUsuario, dto, chaveIdempotencia, notificacao, cancellationToken);
+
+        if (repetida is not null || notificacao.TemNotificacoes)
+            return repetida;
+
         var contaOrigem = await contaRepository.ObterContaPorId(idUsuario, dto.contaOrigemId, cancellationToken);
 
         if (contaOrigem is null)
@@ -32,13 +42,43 @@ public sealed class TransferenciaService(ITransferenciaRepository transferenciaR
         if (notificacao.TemNotificacoes)
             return null;
 
+        transferencia.AssociarChaveIdempotencia(chaveIdempotencia);
+
         await transferenciaRepository.AdicionarTransferencia(transferencia, cancellationToken);
-        await unitOfWork.Salvar(notificacao, cancellationToken);
+
+        var notificacaoSalvar = new Notificacao();
+        await unitOfWork.Salvar(notificacaoSalvar, cancellationToken);
+
+        if (!notificacaoSalvar.TemNotificacoes)
+            return transferencia;
+
+        repetida = await ObterRepeticao(idUsuario, dto, chaveIdempotencia, notificacao, cancellationToken);
+
+        if (repetida is not null || notificacao.TemNotificacoes)
+            return repetida;
+
+        foreach (var erro in notificacaoSalvar.Notificacoes)
+            notificacao.AdicionarConflito(erro);
+
+        return null;
+    }
+
+    private async Task<Transferencia> ObterRepeticao(Guid idUsuario, TransferenciaCriarDto dto, string chaveIdempotencia, Notificacao notificacao, CancellationToken cancellationToken)
+    {
+        if (chaveIdempotencia is null)
+            return null;
+
+        var existente = await transferenciaRepository.ObterTransferenciaPorChaveIdempotencia(idUsuario, chaveIdempotencia, cancellationToken);
+
+        if (existente is null)
+            return null;
+
+        existente.ValidarRepeticao(dto.contaOrigemId, dto.contaDestinoId, dto.valor, dto.data, dto.descricao, notificacao);
 
         if (notificacao.TemNotificacoes)
             return null;
 
-        return transferencia;
+        return existente;
     }
 
     public async Task<Transferencia> ObterTransferenciaPorId(Guid idUsuario, Guid idTransferencia, Notificacao notificacao, CancellationToken cancellationToken)

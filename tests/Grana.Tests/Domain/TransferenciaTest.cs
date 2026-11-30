@@ -241,6 +241,81 @@ public sealed class TransferenciaTest
         Assert.Equal(0m, _destino.Saldo);
     }
 
+    [Fact]
+    public void ChaveIdempotenciaAusenteEValida()
+    {
+        Transferencia.ValidarChaveIdempotencia(null, _notificacao);
+
+        Assert.False(_notificacao.TemNotificacoes);
+    }
+
+    [Fact]
+    public void ChaveIdempotenciaComDuzentosECinquentaECincoCaracteresEValida()
+    {
+        Transferencia.ValidarChaveIdempotencia(new string('a', 255), _notificacao);
+
+        Assert.False(_notificacao.TemNotificacoes);
+    }
+
+    [Fact]
+    public void ChaveIdempotenciaComMaisDeDuzentosECinquentaECincoCaracteres()
+    {
+        Transferencia.ValidarChaveIdempotencia(new string('a', 256), _notificacao);
+
+        Assert.Equal(TipoNotificacaoEnum.Validacao, _notificacao.Tipo);
+        Assert.Equal("A Idempotency-Key não pode ter mais que 255 caracteres.", Assert.Single(_notificacao.Notificacoes));
+    }
+
+    [Fact]
+    public void ChaveIdempotenciaSoComEspacos()
+    {
+        Transferencia.ValidarChaveIdempotencia("   ", _notificacao);
+
+        Assert.Equal("A Idempotency-Key não pode ser vazia.", Assert.Single(_notificacao.Notificacoes));
+    }
+
+    [Fact]
+    public void RepeticaoComOsMesmosDadosEValida()
+    {
+        var transferencia = Transferencia.CriacaoTransferencia(_origem, _destino, 40m, Hoje, "Reserva", new Notificacao());
+
+        transferencia.ValidarRepeticao(_origem.Id, _destino.Id, 40.00m, Hoje, "  Reserva  ", _notificacao);
+
+        Assert.False(_notificacao.TemNotificacoes);
+    }
+
+    [Fact]
+    public void RepeticaoSemDescricaoAceitaDescricaoVazia()
+    {
+        var transferencia = Transferencia.CriacaoTransferencia(_origem, _destino, 40m, Hoje, null, new Notificacao());
+
+        transferencia.ValidarRepeticao(_origem.Id, _destino.Id, 40m, Hoje, " ", _notificacao);
+
+        Assert.False(_notificacao.TemNotificacoes);
+    }
+
+    [Theory]
+    [InlineData("valor")]
+    [InlineData("data")]
+    [InlineData("descricao")]
+    [InlineData("contaOrigem")]
+    [InlineData("contaDestino")]
+    public void RepeticaoComOutrosDadosENaoProcessavel(string campoAlterado)
+    {
+        var transferencia = Transferencia.CriacaoTransferencia(_origem, _destino, 40m, Hoje, "Reserva", new Notificacao());
+
+        transferencia.ValidarRepeticao(
+            campoAlterado == "contaOrigem" ? Guid.NewGuid() : _origem.Id,
+            campoAlterado == "contaDestino" ? Guid.NewGuid() : _destino.Id,
+            campoAlterado == "valor" ? 41m : 40m,
+            campoAlterado == "data" ? Hoje.AddDays(-1) : Hoje,
+            campoAlterado == "descricao" ? "Outra" : "Reserva",
+            _notificacao);
+
+        Assert.Equal(TipoNotificacaoEnum.NaoProcessavel, _notificacao.Tipo);
+        Assert.Equal("Essa Idempotency-Key já foi usada com outros dados.", Assert.Single(_notificacao.Notificacoes));
+    }
+
     private static Transferencia CriarTransferenciaEfetivada(Conta origem, Conta destino, decimal valor)
     {
         var transferencia = Transferencia.CriacaoTransferencia(origem, destino, valor, Hoje, null, new Notificacao());

@@ -253,7 +253,8 @@ public static class ExemplosOpenApi
                 [201] = Sucesso(201, "Transferência realizada com sucesso.", new { transferencia = TransferenciaDetalhe, saldoContaOrigem = 1200.00m, saldoContaDestino = 600.00m }),
                 [400] = Erro(400, "Saldo insuficiente.", "A conta de destino está desativada."),
                 [404] = Erro(404, "Conta de origem não encontrada."),
-                [409] = Erro(409, ConflitoConcorrencia)
+                [409] = Erro(409, ConflitoConcorrencia),
+                [422] = Erro(422, "Essa Idempotency-Key já foi usada com outros dados.")
             }),
 
         [nameof(TransferenciaController.ListarTransferencias)] = new(

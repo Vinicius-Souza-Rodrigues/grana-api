@@ -6,7 +6,7 @@ namespace Application.Interfaces;
 
 public interface ITransferenciaService
 {
-    Task<Transferencia> CriarTransferencia(Guid idUsuario, TransferenciaCriarDto dto, Notificacao notificacao, CancellationToken cancellationToken);
+    Task<Transferencia> CriarTransferencia(Guid idUsuario, TransferenciaCriarDto dto, string chaveIdempotencia, Notificacao notificacao, CancellationToken cancellationToken);
 
     Task<Transferencia> ObterTransferenciaPorId(Guid idUsuario, Guid idTransferencia, Notificacao notificacao, CancellationToken cancellationToken);
 
