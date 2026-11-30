@@ -1,3 +1,5 @@
+using System.Security.Cryptography;
+using System.Text;
 using Application.Interfaces;
 using Domain.Models;
 using Microsoft.Extensions.Options;
@@ -8,13 +10,15 @@ namespace Infraestructure.Seguranca;
 
 public sealed class GeradorToken(IOptions<ConfiguracaoJwt> opcoes, TimeProvider relogio) : IGeradorToken
 {
+    private const int TamanhoRefreshTokenEmBytes = 32;
+
     private readonly JsonWebTokenHandler _manipulador = new();
 
     public TokenAcesso Gerar(Usuario usuario)
     {
         var configuracao = opcoes.Value;
         var agora = DateTimeOffset.FromUnixTimeSeconds(relogio.GetUtcNow().ToUnixTimeSeconds()).UtcDateTime;
-        var expiraEm = agora.AddHours(TokenAcesso.ValidadeEmHoras);
+        var expiraEm = agora.AddMinutes(TokenAcesso.ValidadeEmMinutos);
 
         var descritor = new SecurityTokenDescriptor
         {
@@ -34,4 +38,10 @@ public sealed class GeradorToken(IOptions<ConfiguracaoJwt> opcoes, TimeProvider 
 
         return new TokenAcesso(_manipulador.CreateToken(descritor), expiraEm);
     }
+
+    public string GerarRefreshToken()
+        => Base64UrlEncoder.Encode(RandomNumberGenerator.GetBytes(TamanhoRefreshTokenEmBytes));
+
+    public string CalcularHashRefreshToken(string refreshToken)
+        => Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(refreshToken ?? string.Empty)));
 }

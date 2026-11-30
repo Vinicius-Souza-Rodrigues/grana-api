@@ -37,6 +37,7 @@ builder.Services.AddScoped<IResumoService, ResumoService>();
 builder.Services.AddScoped<IExtratoService, ExtratoService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<IUsuarioRepository, UsuarioRepository>();
+builder.Services.AddScoped<IRefreshTokenRepository, RefreshTokenRepository>();
 builder.Services.AddScoped<IUsuarioService, UsuarioService>();
 builder.Services.AddScoped<IRecorrenciaService, RecorrenciaService>();
 builder.Services.AddScoped<IRecorrenciaRepository, RecorrenciaRepository>();

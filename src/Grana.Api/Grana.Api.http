@@ -10,6 +10,8 @@
 @transferenciaId = {{criarTransferencia.response.body.$.dados.transferencia.id}}
 @recorrenciaId = {{criarRecorrencia.response.body.$.dados.id}}
 @token = {{login.response.body.$.dados.token}}
+@refreshToken = {{login.response.body.$.dados.refreshToken}}
+@refreshTokenRenovado = {{refresh.response.body.$.dados.refreshToken}}
 
 ### Health check
 
@@ -45,6 +47,16 @@ Content-Type: application/json
 {
   "email": "maria@email.com",
   "senha": "senhaErrada123"
+}
+
+### Autenticação: renovar o token (o refresh token do login deixa de valer; rodar de novo retorna 401 e revoga todos)
+
+# @name refresh
+POST {{Grana.Api_HostAddress}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshToken}}"
 }
 
 ### Usuários: dados do usuário logado
@@ -351,3 +363,12 @@ Authorization: Bearer {{token}}
 
 DELETE {{Grana.Api_HostAddress}}/api/lancamentos/{{lancamentoId}}
 Authorization: Bearer {{token}}
+
+### Autenticação: logout (revoga o refresh token renovado)
+
+POST {{Grana.Api_HostAddress}}/api/auth/logout
+Content-Type: application/json
+
+{
+  "refreshToken": "{{refreshTokenRenovado}}"
+}
