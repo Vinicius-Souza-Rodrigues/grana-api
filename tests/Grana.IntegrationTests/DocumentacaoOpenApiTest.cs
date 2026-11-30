@@ -44,8 +44,8 @@ public sealed class DocumentacaoOpenApiTest(GranaApiFactory factory) : TesteDeIn
         Assert.Equal(["204", "400", "401", "404"], Codigos(caminhos, "/api/categorias/{id}", "delete"));
         Assert.Equal(["200", "400", "401", "404"], Codigos(caminhos, "/api/contas/{id}/extrato", "get"));
         Assert.Equal(["200", "400", "401", "404"], Codigos(caminhos, "/api/contas/{id}/extrato.csv", "get"));
-        Assert.Equal(["201", "400", "409"], Codigos(caminhos, "/api/auth/registrar", "post"));
-        Assert.Equal(["200", "401"], Codigos(caminhos, "/api/auth/login", "post"));
+        Assert.Equal(["201", "400", "409", "429"], Codigos(caminhos, "/api/auth/registrar", "post"));
+        Assert.Equal(["200", "401", "429"], Codigos(caminhos, "/api/auth/login", "post"));
         Assert.Equal(["200", "401", "404"], Codigos(caminhos, "/api/usuarios/me", "get"));
         Assert.Equal(["201", "400", "401", "404"], Codigos(caminhos, "/api/recorrencias", "post"));
         Assert.Equal(["204", "400", "401", "404"], Codigos(caminhos, "/api/recorrencias/{id}", "delete"));

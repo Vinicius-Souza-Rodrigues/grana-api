@@ -2,9 +2,11 @@ using Application.Dtos;
 using Application.Interfaces;
 using Domain.Models;
 using Grana.Api.Controllers;
+using Grana.Api.LimiteRequisicoes;
 using Grana.Domain.Notificacoes;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 
 namespace Api.Controllers;
 
@@ -17,6 +19,8 @@ public sealed class AuthController(IAuthService authService) : ApiController
     [ProducesResponseType(StatusCodes.Status201Created)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status409Conflict)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    [EnableRateLimiting(LimiteRequisicoesExtensions.PoliticaRegistro)]
     [HttpPost("registrar")]
     public async Task<IActionResult> Registrar(UsuarioRegistrarDto usuarioRegistrar, CancellationToken cancellationToken)
     {
@@ -30,6 +34,8 @@ public sealed class AuthController(IAuthService authService) : ApiController
     [EndpointSummary("Faz login e devolve um token JWT")]
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
+    [EnableRateLimiting(LimiteRequisicoesExtensions.PoliticaLogin)]
     [HttpPost("login")]
     public async Task<IActionResult> Login(UsuarioLoginDto usuarioLogin, CancellationToken cancellationToken)
     {
